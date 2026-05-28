@@ -1,0 +1,13 @@
+Name 
+
+Email
+
+Do you agree to participate in this user study under the terms stated?
+Before we begin, please review and agree to the following terms:
+
+Voluntary Participation: Your participation is completely voluntary. You may stop or withdraw from the study at any time without any disadvantage.
+
+Data Privacy & Anonymity: All data collected during this test will be kept strictly confidential. Your responses will be anonymized and used solely for academic research purposes in this course project.
+
+Yes
+No

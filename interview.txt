@@ -1,0 +1,7 @@
+Q1. How would you describe your experience or feelings when you encountered the restriction on copying?  
+Q2. When the copy restriction or verification alert appeared, was it clear what your next step should be?
+Q3. How helpful was the verification panel in helping you identify or correct errors?
+Q4. Were there any moments where the system’s feedback or guidance felt ambiguous or misleading?
+Q5. How confident would you feel using this interface for your actual academic citations?
+Q6. Between ScholarCheck(test UI) and ChatGPT, which one made you feel more efficient in completing the citation task?
+Q7. Compared to your usual workflow for citing papers, what was most different?

@@ -1,0 +1,68 @@
+NASA-TLX : collecting for friction amount that users feel
+[1: Very Low] ... [10: Very High]
+Mental Demand : How much mental and perceptual activity was required (e.g., thinking, deciding, remembering, checking)? 
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Physical Demand:How much physical activity was required during the task (e.g., clicking, swiping, copying text)?
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Temporal Demand : How much time pressure did you feel due to the strict 5-minute deadline?
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Performance : How successful do you think you were in accomplishing the goal (filtering out fake papers and successfully finding 3-5 reliable ones)?
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Effort : How hard did you have to work (mentally and physically) to accomplish your level of performance?
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+Frustration Level : How insecure, discouraged, irritated, stressed, or annoyed were you during the task?
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
