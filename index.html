@@ -528,6 +528,45 @@
     }
     #btnGotIt:hover { background: #F0F9FF; transform: translateY(-1px); }
 
+    /* ══ TUTORIAL PHASE BAR ══ */
+    #tutPhaseBar {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9200;
+      background: linear-gradient(90deg, #1e3a8a 0%, #1d4ed8 100%);
+      color: #fff;
+      padding: 10px 18px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 4px 20px rgba(29,78,216,.5);
+      border-bottom: 2px solid #60a5fa;
+    }
+    #tutPhaseBar.show { display: flex; }
+    .tut-phase-label {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(255,255,255,.15); color: #fff;
+      font-size: .76rem; font-weight: 800; padding: 4px 12px; border-radius: 6px;
+      letter-spacing: .06em; white-space: nowrap; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,.3);
+    }
+    .tut-phase-label::before {
+      content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+      background: #34d399; box-shadow: 0 0 0 3px rgba(52,211,153,.35);
+      animation: tutPulseDot 1.8s ease-in-out infinite; flex-shrink: 0;
+    }
+    @keyframes tutPulseDot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(52,211,153,.6); }
+      50%      { box-shadow: 0 0 0 6px rgba(52,211,153,0); }
+    }
+    .tut-phase-msg   { flex: 1; font-size: .83rem; color: rgba(255,255,255,.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tut-phase-skip  { font-size: .76rem; color: rgba(255,255,255,.65); background: none; border: 1px solid rgba(255,255,255,.25); border-radius: 7px; padding: 5px 12px; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; transition: all .15s; }
+    .tut-phase-skip:hover { border-color: rgba(255,255,255,.55); color: #fff; background: rgba(255,255,255,.12); }
+    .tut-phase-btn   { background: #fff; color: #1e40af; border: none; border-radius: 8px; padding: 7px 16px; font-size: .84rem; font-weight: 800; cursor: pointer; font-family: inherit; white-space: nowrap; flex-shrink: 0; transition: all .15s; box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .tut-phase-btn:hover { background: #eff6ff; transform: translateY(-1px); }
+    #step4.tutorial-active { padding-top: 50px; }
+
     /* ══ CONFIRM MODAL ══ */
     #confirmOverlay {
       display: none;
@@ -639,6 +678,14 @@
       <span id="wordFooterName">Essay Draft.docx</span>
     </div>
   </div>
+</div>
+
+<!-- ══ TUTORIAL PHASE BAR (shown while prototype_tutorial.html is loaded) ══ -->
+<div id="tutPhaseBar">
+  <span class="tut-phase-label" id="tutPhaseLabel">TUTORIAL</span>
+  <span class="tut-phase-msg"   id="tutPhaseMsg">Complete the guided tutorial below, then start your timed task.</span>
+  <button class="tut-phase-skip" id="tutPhaseSkipBtn" onclick="startActualTask()">Skip</button>
+  <button class="tut-phase-btn"  id="tutPhaseBtnEl"   onclick="startActualTask()">Start Task →</button>
 </div>
 
 <!-- ══ TUTORIAL OVERLAY ══ -->
@@ -793,7 +840,7 @@
       </label>
       <div class="err-msg" id="s3Err"></div>
       <div class="btn-row">
-        <button class="btn btn-primary" onclick="startTask()"><span id="s3Btn">Start Task →</span></button>
+        <button class="btn btn-primary" onclick="startTask()"><span id="s3Btn">Start Tutorial →</span></button>
       </div>
     </div>
   </div>
@@ -958,7 +1005,7 @@ const I18N = {
     s3Notice:'📋 Please read this assignment carefully. Fully understand the topic and requirements before starting.',
     s3CheckLabel:'I have read and fully understood the assignment requirements.',
     s3ErrCheck:'Please confirm you have read the assignment before starting.',
-    s3Btn:'Start Task →',
+    s3Btn:'Start Tutorial →',
     timerLabel:'remaining', completeLabel:'✓ Task Complete',
     wordFabLabel:'DRAFT', wordDocName:'Essay Draft.docx',
     wordPH:'⚠️ Copy and paste your citations and answers from ScholarCheck into this editor.\nDo not just take notes — your actual essay draft must be written here.\nThis content will be collected as part of the study data.',
@@ -1012,6 +1059,10 @@ const I18N = {
     confirmCheckLabel:'I have completed my essay draft in the Draft editor.',
     confirmCancel:'Cancel',
     confirmOk:'Yes, Complete',
+    tutPhaseLabel:'TUTORIAL',
+    tutPhaseMsg:'Complete the guided tutorial below, then click to start your timed task.',
+    tutPhaseSkip:'Skip tutorial',
+    tutPhaseBtnLabel:'Start Timed Task →',
   },
 
   ko: {
@@ -1037,7 +1088,7 @@ const I18N = {
     s3Notice:'📋 과제를 시작하기 전에 아래 내용을 꼼꼼히 읽어주세요. 주제와 요구 사항을 충분히 숙지한 후 시작하세요.',
     s3CheckLabel:'과제 요구 사항을 읽고 완전히 이해했습니다.',
     s3ErrCheck:'과제를 읽었음을 확인해 주세요.',
-    s3Btn:'과제 시작하기 →',
+    s3Btn:'튜토리얼 시작 →',
     timerLabel:'남은 시간', completeLabel:'✓ 과제 완료',
     wordFabLabel:'초안', wordDocName:'에세이 초안.docx',
     wordPH:'⚠️ ScholarCheck에서 찾은 인용 자료와 답변을 이 에디터에 복사·붙여넣기하세요.\n단순 메모가 아니라 실제 에세이 초안을 이 곳에 작성해야 합니다.\n이 내용은 연구 데이터로 수집됩니다.',
@@ -1091,6 +1142,10 @@ const I18N = {
     confirmCheckLabel:'초안 에디터에 에세이 초안을 완성했습니다.',
     confirmCancel:'취소',
     confirmOk:'네, 완료합니다',
+    tutPhaseLabel:'튜토리얼',
+    tutPhaseMsg:'아래 가이드 튜토리얼을 완료한 후 버튼을 눌러 시간 제한 과제를 시작하세요.',
+    tutPhaseSkip:'건너뛰기',
+    tutPhaseBtnLabel:'과제 시작하기 →',
   }
 };
 
@@ -1231,9 +1286,27 @@ function startTask() {
   }
   $('s3Err').classList.remove('show');
   S.protoStart = new Date().toISOString();
-  $('protoFrame').src = 'prototype.html?scenario='+S.scenario;
+
+  /* Phase 1: show ScholarCheck guided tutorial */
+  const tutUrl = S.lang === 'ko' ? 'prototype_tutorial_ko.html' : 'prototype_tutorial.html';
+  $('protoFrame').src = tutUrl;
   goTo(4);
-  /* Show tutorial first — timer starts only after dismissal */
+
+  /* Apply i18n to the phase bar and show it */
+  const l = L();
+  $('tutPhaseLabel').textContent   = l.tutPhaseLabel;
+  $('tutPhaseMsg').textContent     = l.tutPhaseMsg;
+  $('tutPhaseSkipBtn').textContent = l.tutPhaseSkip;
+  $('tutPhaseBtnEl').textContent   = l.tutPhaseBtnLabel;
+  $('tutPhaseBar').classList.add('show');
+  $('step4').classList.add('tutorial-active');
+}
+
+function startActualTask() {
+  $('tutPhaseBar').classList.remove('show');
+  $('step4').classList.remove('tutorial-active');
+  $('protoFrame').src = 'prototype.html?scenario=' + S.scenario;
+  /* Show the floating UI tutorial (timer / complete / draft callouts) */
   showTutorial();
 }
 

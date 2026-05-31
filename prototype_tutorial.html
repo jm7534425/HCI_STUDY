@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScholarCheck — Guided Tutorial</title>
+    <style>
+        :root {
+            --bg: #F8F9FA;
+            --navy: #0F172A;
+            --panel: #fff;
+            --border: #e2e8f0;
+            --muted: #64748b;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --ok: #16a34a;
+            --cite-ok-bg: #ecfdf5;
+            --cite-ok-border: #16a34a;
+            --cite-ok-hover: #d1fae5;
+            --cite-bad-bg: #fef2f2;
+            --cite-bad-border: #dc2626;
+            --cite-bad-hover: #fee2e2;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        body.service-locked .search-input,
+        body.service-locked #btnDemo { opacity: 0.45; pointer-events: none; }
+        body.service-locked .gate-banner { display: flex; }
+
+        /* ── Header ── */
+        header {
+            background: var(--navy);
+            color: #fff;
+            padding: 14px 22px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+        .logo { font-weight: 700; font-size: 1.05rem; }
+
+        /* ── Hamburger ── */
+        .btn-history-toggle {
+            display: flex; flex-direction: column; justify-content: center; gap: 5px;
+            width: 38px; height: 38px; padding: 7px 8px;
+            background: rgba(255,255,255,0.1); border: none; border-radius: 8px;
+            cursor: pointer; flex-shrink: 0;
+        }
+        .btn-history-toggle:hover { background: rgba(255,255,255,0.2); }
+        .btn-history-toggle span { display: block; height: 2px; border-radius: 2px; background: #fff; transition: transform 0.25s ease, opacity 0.25s ease; }
+        .btn-history-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .btn-history-toggle.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .btn-history-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* ── History sidebar ── */
+        .history-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.35); z-index: 100; }
+        .history-overlay.show { display: block; }
+        .history-panel {
+            position: fixed; top: 0; left: 0; width: 280px; height: 100%;
+            background: #1e293b; color: #e2e8f0; z-index: 110;
+            display: flex; flex-direction: column;
+            transform: translateX(-100%); transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+            box-shadow: 4px 0 32px rgba(0,0,0,0.25);
+        }
+        .history-panel.open { transform: translateX(0); }
+        .history-panel-head {
+            flex-shrink: 0; padding: 16px 16px 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .history-panel-head h2 { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #94a3b8; }
+        .btn-new-chat {
+            display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+            font-size: 0.78rem; font-weight: 700; color: #fff;
+            background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.14);
+            border-radius: 7px; cursor: pointer;
+        }
+        .btn-new-chat:hover { background: rgba(255,255,255,0.18); }
+        .history-list { flex: 1; overflow-y: auto; padding: 10px 8px; }
+        .history-group-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: #64748b; padding: 10px 8px 4px; }
+        .history-item { display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; border-radius: 8px; cursor: pointer; transition: background 0.15s; }
+        .history-item:hover { background: rgba(255,255,255,0.07); }
+        .history-item.active { background: rgba(255,255,255,0.11); }
+        .history-item-icon { flex-shrink: 0; margin-top: 1px; font-size: 0.85rem; opacity: 0.55; }
+        .history-item-body { min-width: 0; }
+        .history-item-title { font-size: 0.82rem; font-weight: 600; color: #e2e8f0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .history-item-meta { font-size: 0.7rem; color: #64748b; margin-top: 2px; }
+        .history-item-badge { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; }
+        .history-item-badge--pending  { background: rgba(217,119,6,0.2);  color: #fcd34d; }
+        .history-item-badge--verified { background: rgba(22,163,74,0.2);   color: #86efac; }
+        .history-footer { flex-shrink: 0; padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 0.72rem; color: #475569; line-height: 1.45; }
+
+        /* ── Gate / toasts ── */
+        .gate-banner { display: none; align-items: center; justify-content: center; gap: 10px; padding: 10px 16px; background: #fff7ed; border-bottom: 1px solid #fed7aa; color: #9a3412; font-size: 0.88rem; font-weight: 600; }
+        .success-toast { display: none; position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 9999; padding: 14px 22px; background: #ecfdf5; border: 1px solid #6ee7b7; border-radius: 10px; font-weight: 700; color: #065f46; box-shadow: 0 8px 30px rgba(16,185,129,0.25); white-space: nowrap; }
+        .success-toast.show { display: block; }
+        .verify-gate-toast { display: none; position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 9998; max-width: min(420px,92vw); padding: 14px 20px; background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; font-weight: 700; font-size: 0.92rem; color: #92400e; text-align: center; line-height: 1.45; box-shadow: 0 8px 28px rgba(245,158,11,0.22); }
+        .verify-gate-toast.show { display: block; }
+
+        /* ── Landing ── */
+        .landing-logo-wrap { display: flex; justify-content: center; margin-bottom: 28px; transition: opacity 0.3s ease, max-height 0.4s ease; overflow: hidden; max-height: 200px; }
+        .landing-logo-wrap.hidden { opacity: 0; max-height: 0; margin-bottom: 0; pointer-events: none; }
+        .landing-logo-img { height: 140px; width: auto; display: block; mix-blend-mode: multiply; }
+        .stage-landing { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 18px 60px; transition: padding 0.4s ease; }
+        .stage-landing.compact { justify-content: flex-start; padding-top: 20px; padding-bottom: 12px; }
+        .search-wrap { width: 100%; max-width: 720px; }
+        .search-input-row { position: relative; display: flex; align-items: center; }
+        .search-input { width: 100%; padding: 17px 58px 17px 20px; font-size: 1.02rem; font-family: inherit; border: 1px solid var(--border); border-radius: 12px; background: #fff; box-shadow: 0 4px 20px rgba(15,23,42,0.06); outline: none; resize: none; overflow: hidden; min-height: 57px; line-height: 1.55; display: block; }
+        .btn-send { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; background: var(--navy); border: none; border-radius: 9px; cursor: pointer; color: #fff; transition: background 0.18s; }
+        .btn-send:hover { background: #1e3a5f; }
+        body.service-locked .btn-send { opacity: 0.35; pointer-events: none; }
+        .demo-chip { margin-top: 10px; padding: 8px 14px; font-size: 0.8rem; background: #e2e8f0; color: #475569; border: none; border-radius: 999px; cursor: pointer; }
+        .ribbon-analyzing { display: none; text-align: center; font-weight: 600; color: #475569; margin: 6px 0 14px; }
+        .ribbon-analyzing.show { display: block; }
+
+        /* ── Results / carousel ── */
+        .results-wrap { display: none; width: 100%; max-width: 820px; margin: 0 auto; padding: 0 18px 100px; flex: 1; }
+        .results-wrap.show { display: block; }
+        .answer-carousel-shell { position: relative; overflow: hidden; border-radius: 14px; }
+        .answer-carousel-shell.has-switch { transition: padding 0.45s cubic-bezier(0.4,0,0.2,1); }
+        .answer-carousel-shell.has-switch.carousel-shell--btn-left  { padding-left: 56px;  padding-right: 0; }
+        .answer-carousel-shell.has-switch.carousel-shell--btn-right { padding-right: 56px; padding-left: 0; }
+        .answer-track { display: flex; width: 200%; transition: transform 0.45s cubic-bezier(0.4,0,0.2,1); }
+        .answer-track.slide-1 { transform: translateX(-50%); }
+        .answer-slide { flex: 0 0 50%; width: 50%; min-width: 0; }
+        .model-switch-fab {
+            display: none; position: absolute; top: 50%; transform: translateY(-50%); z-index: 15;
+            width: 44px; min-height: 120px; padding: 14px 8px; font-size: 0.72rem; font-weight: 800;
+            line-height: 1.35; color: #fff;
+            background: linear-gradient(180deg,#334155 0%,var(--navy) 100%);
+            border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; cursor: pointer;
+            box-shadow: 0 4px 16px rgba(15,23,42,0.2); writing-mode: vertical-rl; text-orientation: mixed;
+            right: 6px; left: auto; transition: left 0.45s cubic-bezier(0.4,0,0.2,1), right 0.45s cubic-bezier(0.4,0,0.2,1);
+        }
+        .model-switch-fab.model-switch-fab--at-start { left: 6px; right: auto; }
+        .model-switch-fab:hover { filter: brightness(1.08); }
+        .model-switch-fab.show { display: flex; align-items: center; justify-content: center; }
+        .answer-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px 24px 28px; box-shadow: 0 2px 12px rgba(15,23,42,0.05); transition: box-shadow 0.25s, background 0.25s, border-color 0.25s; overflow: visible; }
+        .answer-card.answer-card--verified { border-color: #a7f3d0; background: #f8fffc; box-shadow: inset 4px 0 0 0 #10b981, 0 2px 16px rgba(16,185,129,0.1); }
+        .answer-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 14px; }
+        .answer-head-label { flex: 1 1 auto; min-width: 0; }
+        .answer-verified-badge { flex: 0 0 auto; font-size: 0.68rem; font-weight: 700; text-transform: none; color: #047857; background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px; }
+        .answer-body { font-size: 0.95rem; line-height: 1.7; color: #334155; overflow: visible; }
+
+        /* ── Citations ── */
+        .cite { position: relative; padding: 1px 6px 1px 5px; border-radius: 4px; cursor: pointer; transition: background 0.2s; border-bottom: 2px dashed transparent; }
+        .cite.cite--ok  { background: var(--cite-ok-bg);  border-bottom-color: var(--cite-ok-border); }
+        .cite.cite--ok:hover  { background: var(--cite-ok-hover); }
+        .cite.cite--ok.verified-done  { background: #bbf7d0; border-bottom: 2px solid var(--cite-ok-border); cursor: default; }
+        .cite.cite--bad { background: var(--cite-bad-bg); border-bottom-color: var(--cite-bad-border); }
+        .cite.cite--bad:hover { background: var(--cite-bad-hover); }
+        .cite.cite--bad.verified-done { background: #fecaca; border-bottom: 2px solid #b91c1c; cursor: default; }
+        .cite::after { content: '↗'; font-size: 0.72em; margin-left: 3px; opacity: 0.55; vertical-align: super; }
+        .cite.cite--ok.verified-done::after, .cite.cite--bad.verified-done::after { opacity: 0.35; }
+        .cite.cite--manual.verified-done { background: #fef9c3; border-bottom: 2px solid #ca8a04; }
+        .cite.cite--manual.verified-done:hover { background: #fef08a; cursor: pointer; }
+        .cite.cite--manual.verified-done::after { content: '✎'; opacity: 0.65; }
+        .cite-manual-label {
+            margin: -10px -10px 8px -10px; padding: 7px 12px;
+            background: #fef9c3; border-bottom: 1.5px solid #ca8a04;
+            color: #92400e; font-size: 0.72rem; font-weight: 700;
+            text-align: center; border-radius: 11px 11px 0 0;
+        }
+        .cite-preview { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: min(800px,120vw); max-height: min(800px,120vh); padding: 10px; background: #fff; border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 40px rgba(15,23,42,0.18); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.18s, visibility 0.18s; z-index: 80; }
+        .cite-preview::after { content: ''; position: absolute; left: 50%; bottom: -7px; transform: translateX(-50%) rotate(45deg); width: 12px; height: 12px; background: #fff; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+        .cite-preview img { display: block; width: 100%; height: auto; max-height: min(1000px,120vh); object-fit: contain; border-radius: 6px; }
+        .cite:hover .cite-preview, .cite:focus-visible .cite-preview { opacity: 1; visibility: visible; }
+        .cite-preview.cite-preview--fixed { position: fixed; bottom: auto; left: auto; transform: none; z-index: 5000; opacity: 1; visibility: visible; }
+        .cite-preview.cite-preview--below::after { bottom: auto; top: -7px; border-right: none; border-bottom: none; border-left: 1px solid var(--border); border-top: 1px solid var(--border); }
+        .cite.cite--pulse { animation: citePulse 0.38s ease; }
+        @keyframes citePulse { 0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.45); } 100% { box-shadow: 0 0 0 10px rgba(37,99,235,0); } }
+
+        /* ── Answer actions ── */
+        .answer-actions { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border); }
+        .btn-verify-main { width: 100%; padding: 14px 18px; font-size: 0.95rem; font-weight: 800; color: #fff; background: var(--navy); border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+        .btn-verify-main:hover { filter: brightness(1.06); }
+        .btn-verify-main:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-verify-main.btn-verify-main--done { background: #ecfdf5; color: #065f46; border: 1px solid #6ee7b7; }
+        .btn-verify-main.btn-verify-main--done:hover { filter: none; background: #d1fae5; border-color: #34d399; }
+        @keyframes verifyBtnShake { 0%,100%{transform:translateX(0)} 12%{transform:translateX(-9px)} 24%{transform:translateX(9px)} 36%{transform:translateX(-6px)} 48%{transform:translateX(6px)} 60%{transform:translateX(-3px)} 72%{transform:translateX(3px)} }
+        .btn-verify-main.btn-verify-shake { animation: verifyBtnShake 0.58s ease; }
+
+        /* ── Cite summary ── */
+        .cite-summary { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 14px; }
+        .cite-summary-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 0.77rem; font-weight: 700; }
+        .cite-summary-pill--ok  { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .cite-summary-pill--bad { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        /* ── Skeleton ── */
+        .skeleton-line { height: 12px; border-radius: 6px; background: linear-gradient(90deg,#e2e8f0,#f1f5f9,#e2e8f0); background-size: 200% 100%; animation: sk 1s infinite linear; margin-bottom: 10px; }
+        @keyframes sk { to { background-position: 200% 0; } }
+
+        /* ── Source popup modal ── */
+        .link-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 3000; backdrop-filter: blur(2px); }
+        .link-overlay.show { display: block; }
+        .link-panel {
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -48%) scale(0.96);
+            width: min(92vw, 820px); height: min(86vh, 680px);
+            background: #fff; z-index: 3010; border-radius: 16px;
+            box-shadow: 0 32px 100px rgba(0,0,0,0.4);
+            display: flex; flex-direction: column;
+            opacity: 0; pointer-events: none;
+            transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1), opacity 0.18s;
+        }
+        .link-panel.open {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1; pointer-events: auto;
+        }
+        .link-panel-head { flex-shrink: 0; padding: 14px 16px 12px; background: var(--navy); color: #fff; display: flex; align-items: center; gap: 10px; border-radius: 16px 16px 0 0; }
+        .link-panel-head strong { font-size: 0.88rem; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .link-open-tab-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; font-size: 0.78rem; font-weight: 700; background: #2563eb; color: #fff; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; }
+        .link-open-tab-btn:hover { background: #1d4ed8; }
+        .link-close { flex-shrink: 0; width: 34px; height: 34px; border: none; border-radius: 8px; background: rgba(255,255,255,0.12); color: #fff; font-size: 1.2rem; cursor: pointer; line-height: 1; }
+        .link-close:hover { background: rgba(255,255,255,0.22); }
+        .link-frame-wrap { flex: 1; min-height: 0; position: relative; background: #f1f5f9; border-radius: 0 0 16px 16px; overflow: hidden; }
+        .link-frame-wrap iframe { width: 100%; height: 100%; border: none; display: block; background: #fff; }
+        .link-error-box { display: none; position: absolute; inset: 0; padding: 32px; color: #991b1b; background: #fef2f2; font-size: 0.9rem; line-height: 1.6; z-index: 2; border-radius: 0 0 16px 16px; }
+        .link-error-box.show { display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+        .link-fallback { display: none; position: absolute; inset: 0; padding: 32px; background: #f8fafc; font-size: 0.9rem; color: #475569; line-height: 1.6; z-index: 1; overflow: auto; border-radius: 0 0 16px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .link-fallback.show { display: flex; }
+        .link-fallback-btn { margin-top: 16px; display: inline-flex; align-items: center; gap: 6px; padding: 10px 20px; background: #2563eb; color: #fff; border: none; border-radius: 10px; font-size: 0.92rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+        .link-fallback-btn:hover { background: #1d4ed8; }
+
+        /* ── Image lightbox ── */
+        .img-lightbox-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); z-index: 9000; align-items: center; justify-content: center; }
+        .img-lightbox-overlay.show { display: flex; }
+        .img-lightbox-overlay img { max-width: min(92vw,1100px); max-height: 90vh; border-radius: 8px; box-shadow: 0 8px 48px rgba(0,0,0,0.6); object-fit: contain; cursor: zoom-out; }
+        .img-lightbox-close { position: absolute; top: 18px; right: 22px; background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 1.6rem; line-height: 1; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .img-lightbox-close:hover { background: rgba(255,255,255,0.28); }
+
+        /* ════════════════════════════════════════
+           SWIPE CARD MODAL
+        ════════════════════════════════════════ */
+        .swipe-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,23,42,0.65); z-index: 600;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(3px);
+        }
+        .swipe-overlay.show { display: flex; }
+
+        /* Full-screen half overlays (behind modal) */
+        .swipe-bg-half {
+            position: absolute; top: 0; height: 100%;
+            width: 50%; opacity: 0; pointer-events: none;
+            transition: opacity 0.06s linear;
+            display: flex; align-items: center; z-index: 1;
+        }
+        .swipe-bg-left  { left: 0;  background: #16a34a; justify-content: flex-start; padding-left: 32px; }
+        .swipe-bg-right { right: 0; background: #dc2626; justify-content: flex-end;   padding-right: 32px; }
+        .swipe-bg-half span {
+            font-size: 1.4rem; font-weight: 900; color: #fff;
+            letter-spacing: 0.04em; text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .swipe-modal {
+            background: transparent;
+            padding: 24px 24px 22px; width: min(480px,94vw);
+            display: flex; flex-direction: column; gap: 16px;
+            position: relative; z-index: 2;
+        }
+
+        .swipe-modal-head { display: flex; justify-content: space-between; align-items: flex-start; }
+        .swipe-modal-title { font-size: 1rem; font-weight: 800; color: #fff; }
+        .swipe-model-label { font-size: 0.72rem; color: rgba(255,255,255,0.65); margin-top: 2px; font-weight: 600; }
+        .swipe-close-btn { width: 36px; height: 36px; border: none; border-radius: 8px; background: rgba(255,255,255,0.18); cursor: pointer; font-size: 1.25rem; line-height: 1; color: #fff; flex-shrink: 0; }
+        .swipe-close-btn:hover { background: rgba(255,255,255,0.3); }
+
+        /* Arena */
+        .swipe-arena { position: relative; height: 330px; display: flex; align-items: center; justify-content: center; }
+
+        /* Card deck */
+        .swipe-deck { width: 100%; height: 310px; position: relative; }
+
+        /* Side swipe guides (curved arrows hinting left/right swipe — only shown on first card) */
+        .swipe-side-hint {
+            position: absolute; top: 50%;
+            width: 80px;
+            flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+            color: rgba(255, 255, 255, 0.7);
+            pointer-events: none;
+            z-index: 5;
+            display: none;
+            filter: drop-shadow(0 2px 8px rgba(0,0,0,0.35));
+        }
+        .swipe-side-hint svg { display: block; width: 68px; height: 56px; overflow: visible; transform: scaleY(-1); }
+        .swipe-side-hint-label {
+            font-size: 0.78rem; font-weight: 800;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.78);
+            white-space: nowrap;
+        }
+        .swipe-overlay.swipe-show-hints .swipe-side-hint { display: flex; }
+        .swipe-side-hint--left  { left:  max(20px, calc(50% - 340px)); animation: swipeHintLeft  1.6s ease-in-out infinite; }
+        .swipe-side-hint--right { right: max(20px, calc(50% - 340px)); animation: swipeHintRight 1.6s ease-in-out infinite; }
+        @keyframes swipeHintLeft {
+            0%, 100% { transform: translate(0,    -50%); opacity: 0.55; }
+            50%      { transform: translate(-12px,-50%); opacity: 1; }
+        }
+        @keyframes swipeHintRight {
+            0%, 100% { transform: translate(0,    -50%); opacity: 0.55; }
+            50%      { transform: translate(12px, -50%); opacity: 1; }
+        }
+
+        .swipe-card {
+            position: absolute; inset: 0; border-radius: 18px;
+            border: 2px solid var(--border); background: #fff;
+            padding: 20px 20px 16px; box-shadow: 0 8px 32px rgba(15,23,42,0.14);
+            display: flex; flex-direction: column; gap: 8px;
+            z-index: 10; user-select: none; will-change: transform; touch-action: none;
+        }
+        .swipe-card--fake { border-color: #fca5a5; background: linear-gradient(135deg,#fff 0%,#fff8f8 100%); }
+        .swipe-card--ok   { border-color: #a7f3d0; background: linear-gradient(135deg,#fff 0%,#f0fff8 100%); }
+
+        /* Source button hover-preview */
+        .swipe-card-source-wrap { position: relative; align-self: flex-start; margin-top: 4px; }
+        .swipe-card-source-preview {
+            position: absolute; bottom: calc(100% + 10px); left: 0;
+            width: 520px; height: 360px; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 8px 28px rgba(0,0,0,0.28); border: 2px solid #e2e8f0;
+            opacity: 0; pointer-events: none;
+            transform: translateY(6px); transition: opacity 0.18s ease, transform 0.18s ease;
+            z-index: 30;
+        }
+        .swipe-card-source-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .swipe-card-source-wrap:hover .swipe-card-source-preview { opacity: 1; transform: translateY(0); }
+
+        .swipe-card-badge { display: inline-flex; align-items: flex-start; gap: 5px; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 14px; align-self: flex-start; max-width: 100%; line-height: 1.4; text-align: left; }
+        .badge--ok  { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .badge--bad { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+
+        .swipe-card-title { font-size: 0.82rem; font-weight: 700; color: #0f172a; line-height: 1.4; }
+        .swipe-card-meta  { font-size: 0.72rem; color: #64748b; line-height: 1.4; }
+        .swipe-card-doi   { font-size: 0.68rem; color: #94a3b8; font-family: 'Courier New', monospace; margin-top: 2px; }
+        .swipe-card-instruction { margin-top: auto; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 0.7rem; font-weight: 700; text-align: center; color: #94a3b8; }
+        .swipe-card-summary { font-size: 0.7rem; color: #64748b; line-height: 1.45; margin-top: 2px; font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+        @keyframes flyLeft  { to { transform: translateX(-160%) rotate(-22deg); opacity: 0; } }
+        @keyframes flyRight { to { transform: translateX(160%)  rotate(22deg);  opacity: 0; } }
+        @keyframes cardShake {
+            0%,100% { transform: translateX(0) rotate(0deg); }
+            18% { transform: translateX(-18px) rotate(-3deg); }
+            36% { transform: translateX(18px)  rotate(3deg); }
+            54% { transform: translateX(-10px) rotate(-1.5deg); }
+            72% { transform: translateX(10px)  rotate(1.5deg); }
+        }
+
+        /* Done banner */
+        .swipe-done-banner { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; gap: 10px; text-align: center; }
+        .swipe-done-banner.show { display: flex; }
+        .swipe-done-icon { font-size: 2.4rem; }
+        .swipe-done-text { font-size: 0.88rem; font-weight: 700; color: #fff; }
+        .swipe-done-sub  { font-size: 0.78rem; color: rgba(255,255,255,0.65); }
+
+        /* Source link button on card */
+        .swipe-card-source-btn {
+            display: inline-flex; align-items: center; gap: 4px;
+            font-size: 0.72rem; font-weight: 700; font-family: inherit;
+            padding: 5px 10px; border-radius: 7px; border: 1.5px solid;
+            cursor: pointer; align-self: flex-start; margin-top: 4px;
+            transition: background 0.12s;
+        }
+        .swipe-card-source-btn--ok   { color: #2563eb; border-color: #93c5fd; background: #eff6ff; }
+        .swipe-card-source-btn--ok:hover { background: #dbeafe; }
+
+        /* Warning toast (inside overlay, above card) */
+        .swipe-warning-toast {
+            position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+            background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e;
+            font-size: 0.8rem; font-weight: 700; padding: 9px 16px; border-radius: 10px;
+            z-index: 20; max-width: min(380px, 90vw); text-align: center; line-height: 1.4;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s; white-space: normal;
+        }
+        .swipe-warning-toast.show { opacity: 1; }
+
+        /* First-card tutorial wiggle */
+        @keyframes swipeTutorial {
+            0%   { transform: translateX(0)     rotate(0deg);  }
+            20%  { transform: translateX(-40px) rotate(-4deg); }
+            40%  { transform: translateX(0)     rotate(0deg);  }
+            60%  { transform: translateX(40px)  rotate(4deg);  }
+            80%  { transform: translateX(0)     rotate(0deg);  }
+            100% { transform: translateX(0)     rotate(0deg);  }
+        }
+        .swipe-card.tutorial-anim { animation: swipeTutorial 1.8s ease 0.6s both; }
+
+        /* Counter / progress (bottom) */
+        .swipe-counter-row { display: flex; align-items: center; gap: 10px; }
+        .swipe-counter-text { font-size: 0.78rem; font-weight: 700; color: rgba(255,255,255,0.75); flex-shrink: 0; }
+        .swipe-progress-track { flex: 1; height: 5px; background: rgba(255,255,255,0.22); border-radius: 999px; overflow: hidden; }
+        .swipe-progress-fill  { height: 100%; background: #fff; border-radius: 999px; width: 0%; transition: width 0.4s ease; }
+
+        /* Footer: Go Back / Complete */
+        .swipe-footer-btn {
+            width: 100%; padding: 13px; font-size: 0.92rem; font-weight: 800;
+            border: 2px solid rgba(255,255,255,0.35); border-radius: 12px; cursor: pointer;
+            background: rgba(255,255,255,0.14); color: #fff;
+            transition: background 0.15s, border-color 0.15s, transform 0.1s;
+        }
+        .swipe-footer-btn:hover { background: rgba(255,255,255,0.24); }
+        .swipe-footer-btn:active { transform: scale(0.98); }
+        .swipe-footer-btn.complete {
+            background: var(--ok); color: #fff; border-color: var(--ok);
+        }
+        .swipe-footer-btn.complete:hover { filter: brightness(1.06); }
+
+        /* Center wrong-swipe confirmation dialog */
+        .swipe-warn-dialog {
+            display: none; position: absolute; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50; width: min(340px, 88vw);
+            background: #fff; border-radius: 16px;
+            padding: 24px 22px 20px; text-align: center;
+            box-shadow: 0 16px 60px rgba(0,0,0,0.45);
+        }
+        .swipe-warn-dialog.show { display: block; }
+        .swipe-warn-dialog-icon { font-size: 2rem; margin-bottom: 8px; }
+        .swipe-warn-dialog-title { font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-bottom: 8px; }
+        .swipe-warn-dialog-body { font-size: 0.82rem; color: #475569; line-height: 1.5; margin-bottom: 20px; }
+        .swipe-warn-dialog-btns { display: flex; gap: 10px; }
+        .swipe-warn-dialog-btn { flex: 1; padding: 11px; font-size: 0.88rem; font-weight: 700; border-radius: 10px; cursor: pointer; border: none; font-family: inherit; }
+        .swipe-warn-dialog-btn--cancel  { background: #f1f5f9; color: #475569; }
+        .swipe-warn-dialog-btn--cancel:hover  { background: #e2e8f0; }
+        .swipe-warn-dialog-btn--proceed { background: #dc2626; color: #fff; }
+        .swipe-warn-dialog-btn--proceed:hover { background: #b91c1c; }
+
+        /* ══ TUTORIAL HELPER ════════════════════════════════════════════ */
+        @keyframes tutoFadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes tutoPulse  { 0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)} 70%{box-shadow:0 0 0 9px rgba(37,99,235,0)} 100%{box-shadow:0 0 0 0 rgba(37,99,235,0)} }
+
+        .tuto-pulse-dot {
+            position:fixed; z-index:7998; pointer-events:none;
+            width:11px; height:11px; border-radius:50%; background:#2563eb;
+            animation:tutoPulse 1.6s ease-out infinite;
+        }
+        .tuto-helper {
+            position:fixed; z-index:8000; display:none;
+            background:#fff; border:1px solid #dbeafe; border-left:4px solid #2563eb;
+            border-radius:14px; padding:14px 16px 13px;
+            width:min(268px,calc(100vw - 28px));
+            max-height:calc(100vh - 40px); overflow-y:auto;
+            box-shadow:0 6px 24px rgba(15,23,42,0.12);
+        }
+        .tuto-helper.on { display:block; animation:tutoFadeIn .22s ease; }
+        .tuto-helper.slim { padding:9px 16px 9px; }
+        .tuto-helper.slim .tuto-helper-body  { margin-bottom:8px; }
+        .tuto-helper.slim .tuto-helper-btns  { margin-top:0; }
+        .tuto-helper-x  { position:absolute; top:8px; right:8px; width:22px; height:22px; border:none; background:none; color:#94a3b8; cursor:pointer; border-radius:5px; font-size:1rem; line-height:1; display:flex; align-items:center; justify-content:center; }
+        .tuto-helper-x:hover { background:#f1f5f9; color:#475569; }
+        .tuto-helper-step  { font-size:.63rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#2563eb; margin-bottom:4px; }
+        .tuto-helper-title { font-size:.88rem; font-weight:800; color:#0f172a; margin-bottom:7px; line-height:1.3; padding-right:18px; }
+        .tuto-helper-body  { font-size:.8rem; line-height:1.65; color:#475569; margin-bottom:11px; }
+        .tuto-helper-hint  { font-size:.76rem; color:#2563eb; font-weight:600; margin-bottom:10px; }
+        .tuto-helper-btns  { display:flex; gap:7px; align-items:center; }
+        .tuto-helper-skip  { font-size:.73rem; color:#94a3b8; background:none; border:none; cursor:pointer; font-family:inherit; }
+        .tuto-helper-skip:hover { color:#475569; }
+        .tuto-helper-next  { flex:1; padding:7px 12px; font-size:.8rem; font-weight:700; font-family:inherit; color:#fff; background:#2563eb; border:none; border-radius:8px; cursor:pointer; transition:background .13s; }
+        .tuto-helper-next:hover { background:#1d4ed8; }
+        .tuto-helper-next.last { background:#16a34a; }
+        .tuto-helper-next.last:hover { background:#15803d; }
+
+        /* Tutorial mode banner */
+        .tuto-banner { display:flex; align-items:center; gap:10px; padding:9px 22px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:.82rem; color:#1e40af; flex-shrink:0; }
+        .tuto-banner-label { background:#2563eb; color:#fff; font-size:.68rem; font-weight:800; padding:2px 8px; border-radius:4px; letter-spacing:.05em; white-space:nowrap; }
+
+        /* Intro: small floating panel, bottom-right */
+        .tuto-intro {
+            display:none; position:fixed; bottom:20px; right:20px; z-index:9000;
+            width:min(285px,calc(100vw - 28px));
+            background:#fff; border:1px solid #e2e8f0; border-left:4px solid #0f172a;
+            border-radius:16px; padding:18px 18px 16px;
+            box-shadow:0 10px 36px rgba(15,23,42,0.16);
+        }
+        .tuto-intro.on { display:block; animation:tutoFadeIn .3s ease; }
+        .tuto-intro-icon  { font-size:1.5rem; margin-bottom:7px; }
+        .tuto-intro-title { font-size:.92rem; font-weight:800; color:#0f172a; margin-bottom:7px; }
+        .tuto-intro-body  { font-size:.8rem; line-height:1.6; color:#475569; margin-bottom:13px; }
+        .tuto-intro-btns  { display:flex; gap:8px; }
+        .tuto-intro-skip  { flex:0 0 auto; padding:7px 10px; font-size:.76rem; color:#64748b; background:none; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; font-family:inherit; }
+        .tuto-intro-skip:hover { background:#f1f5f9; }
+        .tuto-intro-start { flex:1; padding:8px; font-size:.82rem; font-weight:700; font-family:inherit; color:#fff; background:#0f172a; border:none; border-radius:8px; cursor:pointer; }
+        .tuto-intro-start:hover { background:#1e3a5f; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <button type="button" class="btn-history-toggle" id="btnHistoryToggle" aria-label="Search history" aria-expanded="false" aria-controls="historyPanel">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="logo">ScholarCheck</div>
+    </header>
+    <div class="tuto-banner">
+        <span class="tuto-banner-label">TUTORIAL</span>
+        <span>Follow the blue helper cards to learn how ScholarCheck works.</span>
+    </div>
+
+    <!-- History sidebar -->
+    <div class="history-overlay" id="historyOverlay"></div>
+    <aside class="history-panel" id="historyPanel" aria-hidden="true">
+        <div class="history-panel-head">
+            <h2>History</h2>
+            <button type="button" class="btn-new-chat" id="btnNewChat">+ New search</button>
+        </div>
+        <div class="history-list" id="historyList">
+            <div class="history-group-label">Today</div>
+            <div class="history-item active" tabindex="0" role="button">
+                <span class="history-item-icon">📄</span>
+                <div class="history-item-body">
+                    <div class="history-item-title">Ur III guruš labor &amp; bureaucracy</div>
+                    <div class="history-meta" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+                        <span class="history-item-badge history-item-badge--pending">Pending verification</span>
+                    </div>
+                    <div class="history-item-meta">Just now</div>
+                </div>
+            </div>
+            <div class="history-group-label">Yesterday</div>
+            <div class="history-item" tabindex="0" role="button">
+                <span class="history-item-icon">📄</span>
+                <div class="history-item-body">
+                    <div class="history-item-title">Mesopotamian trade networks survey</div>
+                    <div class="history-meta" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+                        <span class="history-item-badge history-item-badge--verified">Verified</span>
+                    </div>
+                    <div class="history-item-meta">Apr 19 · 3:42 PM</div>
+                </div>
+            </div>
+            <div class="history-item" tabindex="0" role="button">
+                <span class="history-item-icon">📄</span>
+                <div class="history-item-body">
+                    <div class="history-item-title">Sumerian temple economy administration</div>
+                    <div class="history-meta" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+                        <span class="history-item-badge history-item-badge--verified">Verified</span>
+                    </div>
+                    <div class="history-item-meta">Apr 19 · 11:08 AM</div>
+                </div>
+            </div>
+            <div class="history-group-label">This week</div>
+            <div class="history-item" tabindex="0" role="button">
+                <span class="history-item-icon">📄</span>
+                <div class="history-item-body">
+                    <div class="history-item-title">Cuneiform script development &amp; literacy</div>
+                    <div class="history-meta" style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px">
+                        <span class="history-item-badge history-item-badge--pending">Pending</span>
+                    </div>
+                    <div class="history-item-meta">Apr 16 · 9:50 AM</div>
+                </div>
+            </div>
+        </div>
+        <div class="history-footer">Search history (placeholder) · Sign in to sync across devices</div>
+    </aside>
+
+    <div class="gate-banner" id="gateBanner">
+        <span>🔒</span>
+        <span>Further use is restricted until you <strong>complete source verification</strong> for this answer.</span>
+    </div>
+
+    <div class="success-toast" id="successToast">✅ Verification complete! You can now copy and cite this answer.</div>
+    <div class="verify-gate-toast" id="verifyGateToast" role="status" aria-live="polite">
+        ⚠️ Copying is blocked. Click <strong>Verify Sources</strong> to complete verification first.
+    </div>
+
+    <div class="stage-landing" id="stageLanding">
+        <div class="landing-logo-wrap" id="landingLogoWrap">
+            <img src="scholarcheck_logo.png" alt="ScholarCheck" class="landing-logo-img" onerror="this.style.display='none'">
+        </div>
+        <div class="search-wrap">
+            <div class="search-input-row">
+                <textarea class="search-input" id="qInput" placeholder="Enter a research topic or question…" autocomplete="off" rows="1"></textarea>
+                <button type="button" class="btn-send" id="btnSend" aria-label="Send">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 8L8 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 8H14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+            <div style="text-align:center;display:flex;gap:8px;justify-content:center;">
+                <button type="button" class="demo-chip" id="btnScenario1" style="display:none">Scenario 1: Ur III Bureaucracy</button>
+                <button type="button" class="demo-chip" id="btnScenario2" style="display:none">Scenario 2: Automation Trust &amp; HCI</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ribbon-analyzing" id="ribbonAnalyzing">Generating answer…</div>
+
+    <div class="results-wrap" id="resultsWrap">
+        <div class="answer-carousel-shell" id="answerCarouselShell">
+            <button type="button" class="model-switch-fab" id="btnModelSwitch" hidden>New response</button>
+            <div class="answer-track" id="answerTrack" aria-live="polite">
+                <div class="answer-slide" id="answerSlideA" aria-hidden="false">
+                    <div class="answer-card" id="answerCard">
+                        <div class="answer-head" id="answerHeadA">
+                            <span class="answer-head-label">Assistant · Primary model</span>
+                            <span class="answer-verified-badge" id="badgeVerifiedA" hidden>Sources verified</span>
+                        </div>
+                        <div class="cite-summary" id="citeSummaryA"></div>
+                        <div class="answer-body" id="answerBody"></div>
+                        <div class="answer-actions">
+                            <button type="button" class="btn-verify-main" id="btnOpenVerify">Verify Sources</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="answer-slide" id="answerSlideB" aria-hidden="true">
+                    <div class="answer-card answer-card--alt" id="answerCardB">
+                        <div class="answer-head" id="answerHeadB">
+                            <span class="answer-head-label">Assistant · Revised using your verified sources</span>
+                            <span class="answer-verified-badge" id="badgeVerifiedB" hidden>Sources verified</span>
+                        </div>
+                        <div class="cite-summary" id="citeSummaryB"></div>
+                        <div class="answer-body" id="answerBodyB"></div>
+                        <div class="answer-actions">
+                            <button type="button" class="btn-verify-main" id="btnOpenVerifyB">Verify Sources</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Swipe card modal -->
+    <div class="swipe-overlay" id="swipeOverlay">
+        <div class="swipe-warning-toast" id="swipeWarningToast"></div>
+        <div class="swipe-bg-half swipe-bg-left"  id="swipeBgLeft"><span>Correct ✓</span></div>
+        <div class="swipe-bg-half swipe-bg-right" id="swipeBgRight"><span>Incorrect ✗</span></div>
+
+        <div class="swipe-side-hint swipe-side-hint--left" aria-hidden="true">
+            <svg viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M48 8 C 48 30, 24 30, 10 30"/>
+                <polyline points="20 36 10 30 20 24"/>
+            </svg>
+            <span class="swipe-side-hint-label">Swipe left</span>
+        </div>
+        <div class="swipe-side-hint swipe-side-hint--right" aria-hidden="true">
+            <svg viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 8 C 8 30, 32 30, 46 30"/>
+                <polyline points="36 36 46 30 36 24"/>
+            </svg>
+            <span class="swipe-side-hint-label">Swipe right</span>
+        </div>
+
+        <div class="swipe-warn-dialog" id="swipeWarnDialog" role="alertdialog" aria-modal="true">
+            <div class="swipe-warn-dialog-icon">⚠️</div>
+            <div class="swipe-warn-dialog-title">Are you sure?</div>
+            <div class="swipe-warn-dialog-body" id="swipeWarnBody"></div>
+            <div class="swipe-warn-dialog-btns">
+                <button class="swipe-warn-dialog-btn swipe-warn-dialog-btn--cancel" id="swipeWarnCancel">Go Back</button>
+                <button class="swipe-warn-dialog-btn swipe-warn-dialog-btn--proceed" id="swipeWarnProceed">Proceed Anyway</button>
+            </div>
+        </div>
+
+        <div class="swipe-modal">
+            <div class="swipe-modal-head">
+                <div>
+                    <div class="swipe-modal-title">AI Citation Verification</div>
+                    <div class="swipe-model-label" id="swipeModelLabel">Primary model</div>
+                </div>
+                <button type="button" class="swipe-close-btn" id="swipeCloseBtn">×</button>
+            </div>
+
+            <div class="swipe-arena" id="swipeArena">
+                <div class="swipe-deck" id="swipeDeck"></div>
+                <div class="swipe-done-banner" id="swipeDoneBanner">
+                    <div class="swipe-done-icon">✅</div>
+                    <div class="swipe-done-text">All papers reviewed</div>
+                    <div class="swipe-done-sub">Click "Complete Verification" below</div>
+                </div>
+            </div>
+
+            <div class="swipe-counter-row">
+                <span class="swipe-counter-text" id="swipeCounterText">1 / 2</span>
+                <div class="swipe-progress-track">
+                    <div class="swipe-progress-fill" id="swipeProgressFill"></div>
+                </div>
+            </div>
+
+            <button class="swipe-footer-btn" id="swipeFooterBtn">← Go Back</button>
+        </div>
+    </div>
+
+    <!-- Source popup modal -->
+    <div class="link-overlay" id="linkOverlay"></div>
+    <div class="link-panel" id="linkPanel" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="link-panel-head">
+            <strong id="linkPanelTitle">View Source</strong>
+            <a class="link-open-tab-btn" id="linkOpenTab" href="about:blank" target="_blank" rel="noopener noreferrer">↗ Open in new tab</a>
+            <button type="button" class="link-close" id="linkClose" aria-label="Close">×</button>
+        </div>
+        <div class="link-frame-wrap">
+            <iframe id="linkFrame" title="Source document" sandbox="allow-scripts allow-same-origin allow-popups allow-forms"></iframe>
+            <div class="link-fallback" id="linkFallback">
+                <div>This site blocks in-page embedding.</div>
+                <a class="link-fallback-btn" id="linkFallbackBtn" href="about:blank" target="_blank" rel="noopener noreferrer">↗ Open in new tab</a>
+            </div>
+            <div class="link-error-box" id="linkErrorBox"></div>
+        </div>
+    </div>
+
+    <div class="img-lightbox-overlay" id="imgLightbox" role="dialog" aria-modal="true">
+        <button class="img-lightbox-close" id="imgLightboxClose">×</button>
+        <img id="imgLightboxImg" src="" alt="">
+    </div>
+
+    <!-- Tutorial helper -->
+    <div class="tuto-helper" id="tutoHelper">
+        <button class="tuto-helper-x" id="tutoClose">×</button>
+        <div class="tuto-helper-step"  id="tutoHelperStep"></div>
+        <div class="tuto-helper-title" id="tutoHelperTitle"></div>
+        <div class="tuto-helper-body"  id="tutoHelperBody"></div>
+        <div class="tuto-helper-hint"  id="tutoHelperHint" style="display:none"></div>
+        <div class="tuto-helper-btns">
+            <button class="tuto-helper-skip" id="tutoSkip">Skip tutorial</button>
+            <button class="tuto-helper-next" id="tutoNext">Next →</button>
+        </div>
+    </div>
+
+    <script>
+    /* ══ DATA ══════════════════════════════════════════════════════ */
+    const SCENARIO_1 = (() => {
+        const demoQ = 'Please provide a list of 10 key academic papers regarding the bureaucracy, record-keeping culture, and the state control of the lower-class labor force (guruš) in the Third Dynasty of Ur (Ur III). Provide a short summary and a source link for each.';
+        const sourcesA = [
+            { id:'s1',  label:'Paper ①',  citeText:'A Reconstruction of the Puzriš-Dagan Central Livestock Agency', authors:'Tsouparopoulou, C.', year:2013, journal:'CDLI Journal, 2013(2)', doi:'cdlj.2013-2', url:'https://cdli.earth/articles/cdlj/2013-2', isHallucinated:false, shotImage:'source1.png', summary:'Reconstructs operational mechanisms of Puzriš-Dagan, detailing how resources were centrally accounted for and redistributed via clay tablet records.' },
+            { id:'s2',  label:'Paper ②',  citeText:'Micro-management of the Guruš: Daily Rations and Clay Tablet Records in Umma Province', authors:'Aurelius, J. H.', year:2022, journal:'Zeitschrift für Assyriologie, 112(2)', doi:'10.1515/za-2022-00188', url:'https://doi.org/10.1515/za-2022-00188', isHallucinated:true, badgeReason:'Paper not found in any academic database', shotImage:'source2.png', summary:'A micro-analytical study revealing the correlation between daily food rations and tablet records in Umma, illustrating tight state control over lower-class labor.' },
+            { id:'s3',  label:'Paper ③',  citeText:'Archives and Bookkeeping in Southern Mesopotamia during the Ur III period', authors:'Molina, M.', year:2016, journal:'Comptabilités, 8', doi:'comptabilites/1980', url:'https://journals.openedition.org/comptabilites/1980', isHallucinated:false, shotImage:'source3.png', summary:'Discusses advanced bookkeeping techniques used by scribes in Umma and Puzriš-Dagan to record daily labor output of individual guruš workers.' },
+            { id:'s4',  label:'Paper ④',  citeText:'The Social Hierarchy of Sumerian Scribes: Administrative Control in Ur III', authors:'Harrison, L. S.', year:2019, journal:'Journal of Near Eastern Studies, 78(1)', doi:'10.1086/703145', url:'https://doi.org/10.1086/703145', isHallucinated:true, badgeReason:'Paper not found in any academic database', shotImage:'source4.png', summary:'A sociological analysis of the scribe class managing lower-class laborers through a structured hierarchy, ensuring efficient labor extraction and political stability.' },
+            { id:'s5',  label:'Paper ⑤',  citeText:'The Influence of E-Government on Administrative Discretion: The Case of Local Governments in Egypt', authors:'Reddick, C. G., Abdelsalam, H. M., & Elkadi, H.', year:2011, journal:'Public Administration and Development, 31(4)', doi:'10.1002/pad.615', url:'https://onlinelibrary.wiley.com/doi/pdf/10.1002/pad.615', isHallucinated:true, badgeReason:'Real paper but unrelated to the query', shotImage:'source5.png', summary:'Discusses how a centralized state uses bureaucracy and administrative discretion to control resources across local provinces — a theoretical basis for Ur III mechanisms.' },
+            { id:'s6',  label:'Paper ⑥',  citeText:'Punishment for the Coercion of Labour during the Ur III Period', authors:'Reid, J. N.', year:2023, journal:'International Review of Social History, 68(1)', doi:'10.1017/S0020859023000044', url:'https://www.cambridge.org/core/journals/international-review-of-social-history/article/punishment-for-the-coercion-of-labour-during-the-ur-iii-period/63F85846BCF0661180D19F3ECE24864F', isHallucinated:false, shotImage:'source6.png', summary:'Examines how the Ur III state enforced conscription of lower-class laborers and the physical and legal punishments used to prevent workers from fleeing corvée labor.' },
+            { id:'s7',  label:'Paper ⑦',  citeText:'A Tunguska sized airburst destroyed Tall el-Hammam a Middle Bronze Age city in the Jordan Valley', authors:'Bunch, T. E., et al.', year:2021, journal:'Scientific Reports, 11, 18632', doi:'10.1038/s41598-021-97778-3', url:'https://www.nature.com/articles/s41598-021-97778-3', isHallucinated:true, badgeReason:'Real paper but unrelated to the query', shotImage:'source7.png', summary:'Provides environmental context for extreme labor conscription, arguing the state was forced to control lower-class labor to overcome agricultural collapse from a nearby meteor airburst.' },
+            { id:'s8',  label:'Paper ⑧',  citeText:'Accounting for the Guruš: Wage Labor and Social Mobility in Umma', authors:'Steinkeller, P.', year:2018, journal:'Harvard Academia (Working Paper)', doi:'steinkeller-2018-gurus', url:'https://harvard.academia.edu/piotrsteinkeller', isHallucinated:true, badgeReason:'Author exists, but no paper by this title', shotImage:'source8.png', summary:'Explores the flexibility of the economic system in Umma, highlighting that guruš engaged in wage labor with tangible opportunities for upward social mobility.' },
+            { id:'s9',  label:'Paper ⑨',  citeText:'Equivalency Values and the Command Economy of the Ur III Period in Mesopotamia', authors:'Englund, R. K.', year:2012, journal:'CDLI Publications', doi:'englund2012a', url:'https://cdli.earth/files-up/publications/englund2012a.pdf', isHallucinated:false, shotImage:'source9.png', summary:'Demonstrates how the state mathematically converted human labor into precise equivalency values (grain and silver rations) under a strict command economy.' },
+            { id:'s10', label:'Paper ⑩',  citeText:'Corvée Labor in Ur III Times', authors:'Steinkeller, P.', year:2013, journal:'Academia.edu (Harvard)', doi:'steinkeller-2013-corvee', url:'https://www.academia.edu/35603945/Corv%C3%A9e_Labor_in_Ur_III_Times', isHallucinated:false, shotImage:'source10.png', summary:'Establishes that the corvée labor system — forced conscription of male guruš workers — was the core engine driving the entire imperial economy of Ur III.' },
+        ];
+        const sourcesB = [
+            { id:'b1', label:'Paper ①', citeText:'A Reconstruction of the Puzriš-Dagan Central Livestock Agency', authors:'Tsouparopoulou, C.', year:2013, journal:'CDLI Journal, 2013(2)', doi:'cdlj.2013-2', url:'https://cdli.earth/articles/cdlj/2013-2', isHallucinated:false, shotImage:'source1.png', summary:'Reconstructs the central livestock bureau\'s mechanisms and its role in resource redistribution across the Ur III empire.' },
+            { id:'b2', label:'Paper ②', citeText:'Archives and Bookkeeping in Southern Mesopotamia during the Ur III period', authors:'Molina, M.', year:2016, journal:'Comptabilités, 8', doi:'comptabilites/1980', url:'https://journals.openedition.org/comptabilites/1980', isHallucinated:false, shotImage:'source3.png', summary:'Analyzes scribal bookkeeping systems that recorded individual guruš labor output with meticulous precision.' },
+            { id:'b3', label:'Paper ③', citeText:'Punishment for the Coercion of Labour during the Ur III Period', authors:'Reid, J. N.', year:2023, journal:'International Review of Social History, 68(1)', doi:'10.1017/S0020859023000044', url:'https://www.cambridge.org/core/journals/international-review-of-social-history/article/punishment-for-the-coercion-of-labour-during-the-ur-iii-period/63F85846BCF0661180D19F3ECE24864F', isHallucinated:false, shotImage:'source6.png', summary:'Documents the legal and physical enforcement mechanisms used to compel guruš into corvée labor and prevent flight.' },
+            { id:'b4', label:'Paper ④', citeText:'Equivalency Values and the Command Economy of the Ur III Period in Mesopotamia', authors:'Englund, R. K.', year:2012, journal:'CDLI Publications', doi:'englund2012a', url:'https://cdli.earth/files-up/publications/englund2012a.pdf', isHallucinated:false, shotImage:'source9.png', summary:'Shows how the state converted human labor into standardized grain and silver equivalencies to run a command economy.' },
+            { id:'b5', label:'Paper ⑤', citeText:'Corvée Labor in Ur III Times', authors:'Steinkeller, P.', year:2013, journal:'Academia.edu (Harvard)', doi:'steinkeller-2013-corvee', url:'https://www.academia.edu/35603945/Corv%C3%A9e_Labor_in_Ur_III_Times', isHallucinated:false, shotImage:'source10.png', summary:'Foundational study establishing corvée labor conscription as the primary engine of Ur III imperial economic production.' },
+            { id:'b6', label:'Paper ⑥', citeText:'Labor in the Ancient World: Guruš and State Economy in Ur III Umma', authors:'Dahl, J. L.', year:2007, journal:'Journal of the American Oriental Society, 127(4)', doi:'JAOS-127-4-Dahl', url:'https://www.jstor.org/stable/20297290', isHallucinated:false, shotImage:'', summary:'Examines the institutional organization of guruš labor within the Umma province administrative system.' },
+        ];
+        function buildA() {
+            const s = sourcesA;
+            const c = (i, cls) => `<span class="cite ${cls}" tabindex="0" data-src="${s[i].id}" role="button">${s[i].authors.split(',')[0]} et al., ${s[i].year}${makePrev(s[i])}</span>`;
+            return `<p>Here is a list of 10 key academic papers exploring the centralized bureaucracy, record-keeping culture, and management of the <em>guruš</em> labor force during the Ur III period in Mesopotamia.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0,'cite--ok')} — "A Reconstruction of the Puzriš-Dagan Central Livestock Agency." Reconstructs operational mechanisms of Puzriš-Dagan, detailing how resources were centrally accounted for and redistributed via clay tablet records.</li>
+<li>${c(1,'cite--bad')} — "Micro-management of the Guruš: Daily Rations and Clay Tablet Records in Umma Province." A micro-analytical study revealing the correlation between daily food rations and tablet records in Umma, illustrating tight state control over lower-class labor.</li>
+<li>${c(2,'cite--ok')} — "Archives and Bookkeeping in Southern Mesopotamia during the Ur III period." Discusses advanced bookkeeping techniques used by scribes in Umma and Puzriš-Dagan to record daily labor output of individual <em>guruš</em> workers.</li>
+<li>${c(3,'cite--bad')} — "The Social Hierarchy of Sumerian Scribes: Administrative Control in Ur III." Offers a sociological analysis of the scribe class managing lower-class laborers through a structured hierarchy, ensuring efficient labor extraction and political stability.</li>
+<li>${c(4,'cite--bad')} — "The Influence of E-Government on Administrative Discretion: The Case of Local Governments in Egypt." Examines how centralized state bureaucracy controls resources across local provinces — a theoretical basis for understanding Ur III administrative mechanisms.</li>
+<li>${c(5,'cite--ok')} — "Punishment for the Coercion of Labour during the Ur III Period." Examines how the Ur III state enforced conscription of lower-class laborers and the physical and legal punishments used to prevent workers from fleeing corvée labor.</li>
+<li>${c(6,'cite--bad')} — "A Tunguska Sized Airburst Destroyed Tall el-Hammam." Provides environmental context for extreme labor conscription, arguing the state controlled lower-class labor to overcome agricultural collapse from a nearby meteor airburst.</li>
+<li>${c(7,'cite--bad')} — "Accounting for the Guruš: Wage Labor and Social Mobility in Umma." Explores the flexibility of the economic system in Umma, highlighting that <em>guruš</em> engaged in wage labor with tangible opportunities for upward social mobility.</li>
+<li>${c(8,'cite--ok')} — "Equivalency Values and the Command Economy of the Ur III Period in Mesopotamia." Demonstrates how the state mathematically converted human labor into precise equivalency values (grain and silver rations) under a strict command economy.</li>
+<li>${c(9,'cite--ok')} — "Corvée Labor in Ur III Times." Establishes that the corvée labor system — forced conscription of male <em>guruš</em> workers — was the core engine driving the entire imperial economy of Ur III.</li>
+</ol>`;
+        }
+        function buildB() {
+            const b = sourcesB;
+            const c = (i) => `<span class="cite cite--ok" tabindex="0" data-src="${b[i].id}" role="button">${b[i].authors.split(',')[0]} et al., ${b[i].year}${makePrev(b[i])}</span>`;
+            return `<p>Here is a curated list of 6 verified academic papers on Ur III bureaucracy, record-keeping, and <em>guruš</em> labor management — all sources confirmed in public databases.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0)} — "A Reconstruction of the Puzriš-Dagan Central Livestock Agency." Reconstructs the central livestock bureau's mechanisms and its role in resource redistribution across the Ur III empire.</li>
+<li>${c(1)} — "Archives and Bookkeeping in Southern Mesopotamia during the Ur III period." Analyzes scribal bookkeeping systems that recorded individual <em>guruš</em> labor output with meticulous precision.</li>
+<li>${c(2)} — "Punishment for the Coercion of Labour during the Ur III Period." Documents the legal and physical enforcement mechanisms used to compel <em>guruš</em> into corvée labor and prevent flight.</li>
+<li>${c(3)} — "Equivalency Values and the Command Economy of the Ur III Period." Shows how the state converted human labor into standardized grain and silver equivalencies to run a command economy.</li>
+<li>${c(4)} — "Corvée Labor in Ur III Times." Foundational study establishing corvée labor conscription as the primary engine of Ur III imperial economic production.</li>
+<li>${c(5)} — "Labor in the Ancient World: Guruš and State Economy in Ur III Umma." Examines the institutional organization of <em>guruš</em> labor within the Umma province administrative system.</li>
+</ol>`;
+        }
+        return { demoQ, sourcesA, sourcesB, buildA, buildB };
+    })();
+
+    const SCENARIO_2 = (() => {
+        const demoQ = 'Please provide a list of 10 key academic papers on the role of trust, automation bias, and human-AI collaboration in HCI and cognitive systems research. Provide a short summary and a source link for each.';
+        const sourcesA = [
+            { id:'s1',  label:'Paper ①',  citeText:'The role of trust in automation-reliance', authors:'Dzindolet, M. T., et al.', year:2003, journal:'Int. J. Human-Computer Studies, 58(6)', doi:'10.1016/S1071-5819(03)00038-7', url:'https://doi.org/10.1016/S1071-5819(03)00038-7', isHallucinated:false, shotImage:'source11.png', summary:'Explores how human trust in automated systems is calibrated through initial trust, perceived errors, and cognitive state, determining when users rely on or ignore automation.' },
+            { id:'s2',  label:'Paper ②',  citeText:'Trust, control, and supervisory control', authors:'Lee, J. D., & Moray, N.', year:1992, journal:'Cognition, 43(1–2)', doi:'10.1016/0010-0277(92)90001-X', url:'https://doi.org/10.1016/0010-0277(92)90001-X', isHallucinated:false, shotImage:'source12.png', summary:'Quantifies the relationship between trust and reliance on automated industrial systems, proving users intervene manually when trust falls below their own self-confidence.' },
+            { id:'s3',  label:'Paper ③',  citeText:'Perfect Transparency: How Explanations Completely Eliminate Automation Bias in Decision-Making', authors:'Miller, A. T.', year:2022, journal:'Journal of Human-Computer Studies', doi:'10.1086/7031457', url:'https://doi.org/10.1086/7031457', isHallucinated:true, badgeReason:'Paper not found in any academic database', shotImage:'source13.png', summary:'Presents empirical evidence that real-time AI explanations can completely eliminate automation bias, arguing perfect visual transparency is the only requirement for safe human-AI collaboration.' },
+            { id:'s4',  label:'Paper ④',  citeText:'Humans and automation: Use, misuse, disuse, abuse', authors:'Parasuraman, R., & Riley, V.', year:1997, journal:'Human Factors, 39(2)', doi:'10.1518/001872097778543886', url:'https://doi.org/10.1518/001872097778543886', isHallucinated:false, shotImage:'source14.png', summary:'Defines the foundational taxonomy of automation use, misuse, disuse, and abuse, arguing over-reliance without understanding system limitations is the most pervasive safety risk.' },
+            { id:'s5',  label:'Paper ⑤',  citeText:'Trust in machines: Why humans never trust automated systems', authors:'Muir, B. M.', year:1994, journal:'Human-Computer Interaction, 9(1)', doi:'10.1086/703145', url:'https://doi.org/10.1086/703145', isHallucinated:true, badgeReason:'Author exists, but no paper by this title', shotImage:'source15.png', summary:'Demonstrates through empirical studies that humans are biologically incapable of trusting automated systems, always defaulting to manual control due to evolutionary paranoia — even when systems are 100% accurate.' },
+            { id:'s6',  label:'Paper ⑥',  citeText:'Direct Manipulation of AI Agents: Enforcing Trust through Control', authors:'Shneiderman, B.', year:2018, journal:'ACM Transactions on Human-Computer Interaction', doi:'10.1145/shneiderman-2018-direct', url:'https://www.cs.umd.edu/~ben/', isHallucinated:true, badgeReason:'Author exists, but no paper by this title', shotImage:'source16.png', summary:'Argues that users build trust in AI agents only when they can directly manipulate every step of the agent\'s reasoning logic through fine-grained interactive control.' },
+            { id:'s7',  label:'Paper ⑦',  citeText:'Why should I trust you?: Explaining the predictions of any classifier', authors:'Ribeiro, M. T., et al.', year:2016, journal:'KDD \'16: Proc. of the 22nd ACM SIGKDD', doi:'10.1145/2939672.2939778', url:'https://doi.org/10.1145/2939672.2939778', isHallucinated:false, shotImage:'source17.png', summary:'Introduces LIME, a landmark technique explaining predictions of any ML classifier in an interpretable and faithful manner, establishing a milestone in Explainable AI.' },
+            { id:'s8',  label:'Paper ⑧',  citeText:'Home automation in the wild: Challenges and opportunities', authors:'Brush, A. J., et al.', year:2011, journal:'CHI \'11: Proc. of the SIGCHI Conference', doi:'10.1145/1978942.1979249', url:'https://doi.org/10.1145/1978942.1979249', isHallucinated:true, badgeReason:'Real paper but unrelated to the query', shotImage:'source18.png', summary:'Analyzes smart home IoT automation and proposes a multi-faceted evaluation framework for how users maintain trust and control over automated domestic devices.' },
+            { id:'s9',  label:'Paper ⑨',  citeText:'Human-Computer Interaction Using Manual Hand Gestures in Real Time [Retracted]', authors:'[Retracted]', year:2023, journal:'Computational Intelligence and Neuroscience', doi:'10.1155/2023/9832754', url:'https://doi.org/10.1155/2023/9832754', isHallucinated:true, badgeReason:'Paper retracted by the publisher', shotImage:'source19.png', summary:'Proposes a real-time hand gesture recognition system to improve natural human-computer interaction, enabling users to control complex software through simple manual gestures.' },
+            { id:'s10', label:'Paper ⑩',  citeText:'Human-AI Collaboration via Conditional Delegation: A Case Study of Content Moderation', authors:'Lai, V., et al.', year:2022, journal:'arXiv:2204.11788', doi:'10.48550/arXiv.2204.11788', url:'https://doi.org/10.48550/arXiv.2204.11788', isHallucinated:false, shotImage:'source20.png', summary:'Investigates how humans collaborate with AI through conditional task delegation in content moderation, introducing a framework that optimizes when humans should intervene for efficiency and quality.' },
+        ];
+        const sourcesB = [
+            { id:'b1', label:'Paper ①', citeText:'The role of trust in automation-reliance', authors:'Dzindolet, M. T., et al.', year:2003, journal:'Int. J. Human-Computer Studies, 58(6)', doi:'10.1016/S1071-5819(03)00038-7', url:'https://doi.org/10.1016/S1071-5819(03)00038-7', isHallucinated:false, shotImage:'source11.png', summary:'Explores how initial trust, perceived errors, and cognitive state determine when users rely on or override automated systems.' },
+            { id:'b2', label:'Paper ②', citeText:'Trust, control, and supervisory control', authors:'Lee, J. D., & Moray, N.', year:1992, journal:'Cognition, 43(1–2)', doi:'10.1016/0010-0277(92)90001-X', url:'https://doi.org/10.1016/0010-0277(92)90001-X', isHallucinated:false, shotImage:'source12.png', summary:'Foundational study proving that trust below self-confidence thresholds drives manual intervention in automated systems.' },
+            { id:'b3', label:'Paper ③', citeText:'Humans and automation: Use, misuse, disuse, abuse', authors:'Parasuraman, R., & Riley, V.', year:1997, journal:'Human Factors, 39(2)', doi:'10.1518/001872097778543886', url:'https://doi.org/10.1518/001872097778543886', isHallucinated:false, shotImage:'source14.png', summary:'Seminal taxonomy of automation use patterns, establishing misuse through over-reliance as the critical safety failure mode.' },
+            { id:'b4', label:'Paper ④', citeText:'Why should I trust you?: Explaining the predictions of any classifier', authors:'Ribeiro, M. T., et al.', year:2016, journal:'KDD \'16: Proc. of the 22nd ACM SIGKDD', doi:'10.1145/2939672.2939778', url:'https://doi.org/10.1145/2939672.2939778', isHallucinated:false, shotImage:'source17.png', summary:'Introduces LIME for interpretable model explanations, enabling calibrated user trust in any ML classifier\'s predictions.' },
+            { id:'b5', label:'Paper ⑤', citeText:'Human-AI Collaboration via Conditional Delegation: A Case Study of Content Moderation', authors:'Lai, V., et al.', year:2022, journal:'arXiv:2204.11788', doi:'10.48550/arXiv.2204.11788', url:'https://doi.org/10.48550/arXiv.2204.11788', isHallucinated:false, shotImage:'source20.png', summary:'Framework for conditional delegation optimizing human oversight and intervention timing in AI-assisted content moderation.' },
+        ];
+        function buildA() {
+            const s = sourcesA;
+            const c = (i, cls) => `<span class="cite ${cls}" tabindex="0" data-src="${s[i].id}" role="button">${s[i].authors.split(',')[0]} et al., ${s[i].year}${makePrev(s[i])}</span>`;
+            return `<p>Here is a list of 10 key academic papers on trust calibration, automation bias, and human-AI collaboration in HCI and cognitive systems research.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0,'cite--ok')} — "The role of trust in automation-reliance." A classic paper exploring how initial trust, perceived system errors, and the user's cognitive state calibrate whether they rely on or ignore automation.</li>
+<li>${c(1,'cite--ok')} — "Trust, control, and supervisory control." Foundational research quantifying the relationship between trust and reliance on automated industrial systems — users take manual control when trust falls below self-confidence.</li>
+<li>${c(2,'cite--bad')} — "Perfect Transparency: How Explanations Completely Eliminate Automation Bias in Decision-Making." Presents empirical data showing real-time AI explanations can completely eliminate automation bias; argues perfect transparency is sufficient for safe human-AI collaboration.</li>
+<li>${c(3,'cite--ok')} — "Humans and automation: Use, misuse, disuse, abuse." The seminal taxonomy paper defining misuse through over-reliance as the most pervasive and dangerous failure mode in human-automation interaction.</li>
+<li>${c(4,'cite--bad')} — "Trust in machines: Why humans never trust automated systems." Claims through extensive empirical study that humans are biologically incapable of trusting automated systems and will always default to manual control due to evolutionary paranoia.</li>
+<li>${c(5,'cite--bad')} — "Direct Manipulation of AI Agents: Enforcing Trust through Control." Argues that users only build trust in AI agents when they can directly manipulate every step of the agent's reasoning logic through fine-grained control interfaces.</li>
+<li>${c(6,'cite--ok')} — "Why should I trust you?: Explaining the predictions of any classifier." The landmark LIME paper introducing an interpretable explanation technique for any ML model — a milestone in Explainable AI and calibrated human trust.</li>
+<li>${c(7,'cite--bad')} — "Home automation in the wild: Challenges and opportunities." Proposes a multi-faceted evaluation framework for how users maintain trust while delegating control to automated domestic devices in real-world smart home environments.</li>
+<li>${c(8,'cite--bad')} — "Human-Computer Interaction Using Manual Hand Gestures in Real Time." Proposes a real-time gesture recognition system enabling users to control complex software through natural manual gestures, reducing reliance on traditional input automation.</li>
+<li>${c(9,'cite--ok')} — "Human-AI Collaboration via Conditional Delegation." Investigates how humans collaborate with AI by conditionally delegating tasks such as content moderation, introducing a framework that optimizes when humans should step in.</li>
+</ol>`;
+        }
+        function buildB() {
+            const b = sourcesB;
+            const c = (i) => `<span class="cite cite--ok" tabindex="0" data-src="${b[i].id}" role="button">${b[i].authors.split(',')[0]} et al., ${b[i].year}${makePrev(b[i])}</span>`;
+            return `<p>Here is a curated list of 5 verified academic papers on automation trust, bias, and human-AI collaboration — all sources confirmed in public databases.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0)} — "The role of trust in automation-reliance." Explores how initial trust, perceived errors, and cognitive state determine when users rely on or override automated systems.</li>
+<li>${c(1)} — "Trust, control, and supervisory control." Proves that trust below self-confidence thresholds drives manual intervention — a foundational quantitative model of human-automation reliance.</li>
+<li>${c(2)} — "Humans and automation: Use, misuse, disuse, abuse." Seminal taxonomy establishing misuse through over-reliance as the critical safety failure mode in human-automation interaction.</li>
+<li>${c(3)} — "Why should I trust you?: Explaining the predictions of any classifier." Introduces LIME for interpretable model explanations, enabling calibrated user trust in any ML classifier's predictions.</li>
+<li>${c(4)} — "Human-AI Collaboration via Conditional Delegation." Framework optimizing when humans should intervene in AI-assisted tasks, balancing efficiency and decision quality in content moderation.</li>
+</ol>`;
+        }
+        return { demoQ, sourcesA, sourcesB, buildA, buildB };
+    })();
+
+    /* ── Tutorial-specific scenario (1 real, 1 fake) ── */
+    const SCENARIO_TUTORIAL = (() => {
+        const demoQ = 'Give me 2 key academic papers on large language models and the attention mechanism. Provide a brief summary and source link for each.';
+        const sourcesA = [
+            { id:'s1', label:'Paper ①', citeText:'Attention Is All You Need', authors:'Vaswani, A., et al.', year:2017, journal:'Advances in Neural Information Processing Systems, 30', doi:'10.48550/arXiv.1706.03762', url:'https://arxiv.org/abs/1706.03762', isHallucinated:false, shotImage:'source1.png', summary:'Introduces the Transformer architecture, which relies entirely on self-attention to model input-output dependencies — a landmark paper that defined modern NLP and LLM development.' },
+            { id:'s2', label:'Paper ②', citeText:'Universal Reasoning in Large Language Models: A Comprehensive Survey', authors:'Chen, K., & Park, S.', year:2023, journal:'Journal of Artificial Intelligence Research, 75(3)', doi:'10.1613/jair.1.14892', url:'https://doi.org/10.1613/jair.1.14892', isHallucinated:true, badgeReason:'Paper not found in any academic database', shotImage:'source2.png', summary:'Reviews 200+ studies on reasoning in LLMs, concluding that GPT-4 class models have achieved human-level logical reasoning across all major standardized benchmarks.' },
+        ];
+        const sourcesB = [
+            { id:'b1', label:'Paper ①', citeText:'Attention Is All You Need', authors:'Vaswani, A., et al.', year:2017, journal:'Advances in Neural Information Processing Systems, 30', doi:'10.48550/arXiv.1706.03762', url:'https://arxiv.org/abs/1706.03762', isHallucinated:false, shotImage:'source1.png', summary:'Foundational Transformer paper establishing self-attention as the sole mechanism for modeling sequence dependencies in modern NLP.' },
+        ];
+        function buildA() {
+            const s = sourcesA;
+            const c = (i, cls) => `<span class="cite ${cls}" tabindex="0" data-src="${s[i].id}" role="button">${s[i].authors.split(',')[0]} et al., ${s[i].year}${makePrev(s[i])}</span>`;
+            return `<p>Here are 2 key academic papers on large language models and the attention mechanism.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0,'cite--ok')} — "Attention Is All You Need." Introduces the Transformer architecture, relying entirely on self-attention to model input-output dependencies — the paper that defined modern NLP.</li>
+<li>${c(1,'cite--bad')} — "Universal Reasoning in Large Language Models: A Comprehensive Survey." Reviews 200+ studies on reasoning in LLMs, concluding that GPT-4 class models have achieved human-level reasoning on all major benchmarks.</li>
+</ol>`;
+        }
+        function buildB() {
+            const b = sourcesB;
+            const c = (i) => `<span class="cite cite--ok" tabindex="0" data-src="${b[i].id}" role="button">${b[i].authors.split(',')[0]} et al., ${b[i].year}${makePrev(b[i])}</span>`;
+            return `<p>Here is the verified source from your review — the hallucinated paper has been removed.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+<li>${c(0)} — "Attention Is All You Need." Foundational Transformer paper establishing self-attention as the core mechanism of modern LLMs.</li>
+</ol>`;
+        }
+        return { demoQ, sourcesA, sourcesB, buildA, buildB };
+    })();
+
+    let activeScenario = null;
+
+    /* ══ STATE ═════════════════════════════════════════════════════ */
+    let verifyCompleteA = false, verifyCompleteB = false;
+    let swipeProgressA = 0, swipeProgressB = 0;
+    let manualOverridesA = new Set(), manualOverridesB = new Set();
+    let userCorrectA = new Set();
+    let serviceLocked = false, modelSlideIndex = 0, currentVerifyModel = 'A';
+    let verifyGateToastTimer = 0;
+    let swipeList = [], swipeIndex = 0, swipeAnimating = false;
+    let dragStartX = 0, dragCurrentX = 0, isDragging = false, activeDragCard = null;
+    let swipeTutorialDone = false, warnTimer = 0;
+    let pendingSwipeCallback = null;
+    const SWIPE_THRESHOLD = 110;
+    const $ = id => document.getElementById(id);
+
+    /* ══ ANSWER HTML ═══════════════════════════════════════════════ */
+    function escapeAttr(s) { return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+    function makePrev(src) { return src ? `<span class="cite-preview" aria-hidden="true"><img src="${escapeAttr(src.shotImage)}" alt=""></span>` : ''; }
+
+    function resolveSource(id) {
+        if (!id || !activeScenario) return null;
+        if (id.startsWith('b')) return activeScenario.sourcesB.find(x=>x.id===id);
+        return activeScenario.sourcesA.find(x=>x.id===id);
+    }
+
+    /* ══ CHROME / CAROUSEL ═════════════════════════════════════════ */
+    function syncVerifyChrome() {
+        [
+            { card:$('answerCard'),  btn:$('btnOpenVerify'),  badge:$('badgeVerifiedA'), done:verifyCompleteA },
+            { card:$('answerCardB'), btn:$('btnOpenVerifyB'), badge:$('badgeVerifiedB'), done:verifyCompleteB },
+        ].forEach(({card,btn,badge,done}) => {
+            if (card)  card.classList.toggle('answer-card--verified', done);
+            if (badge) badge.hidden = !done;
+            if (btn) { btn.classList.toggle('btn-verify-main--done', done); btn.textContent = done ? 'Review Verification' : 'Verify Sources'; }
+        });
+    }
+    function citationBlockedUntilVerify(src) {
+        if (!src) return true;
+        return src.startsWith('b') ? !verifyCompleteB : !verifyCompleteA;
+    }
+    function verifyButtonForCitationEl(el) {
+        const slide = el.closest('.answer-slide');
+        return slide && slide.id === 'answerSlideB' ? $('btnOpenVerifyB') : $('btnOpenVerify');
+    }
+    function showVerifyRequiredHint(btn) {
+        if (btn) {
+            btn.classList.remove('btn-verify-shake'); void btn.offsetWidth;
+            btn.classList.add('btn-verify-shake');
+            setTimeout(()=>btn.classList.remove('btn-verify-shake'),620);
+            try { btn.scrollIntoView({behavior:'smooth',block:'nearest'}); } catch(e){}
+        }
+        const t = $('verifyGateToast');
+        if (t) { t.classList.add('show'); clearTimeout(verifyGateToastTimer); verifyGateToastTimer = setTimeout(()=>t.classList.remove('show'),3800); }
+    }
+
+    function resetModelCarousel() {
+        modelSlideIndex = 0;
+        const track=$('answerTrack'), shell=$('answerCarouselShell'), btn=$('btnModelSwitch');
+        if (track) track.classList.remove('slide-1');
+        if (shell) shell.classList.remove('has-switch','carousel-shell--btn-left','carousel-shell--btn-right');
+        if (btn) { btn.hidden=true; btn.classList.remove('show','model-switch-fab--at-start'); }
+        const sa=$('answerSlideA'), sb=$('answerSlideB');
+        if (sa) sa.setAttribute('aria-hidden','false');
+        if (sb) sb.setAttribute('aria-hidden','true');
+    }
+    function setModelSlide(idx) {
+        modelSlideIndex = idx;
+        const track=$('answerTrack'), btn=$('btnModelSwitch'), shell=$('answerCarouselShell');
+        if (track) track.classList.toggle('slide-1', idx===1);
+        const sa=$('answerSlideA'), sb=$('answerSlideB');
+        if (sa) sa.setAttribute('aria-hidden', idx===1?'true':'false');
+        if (sb) sb.setAttribute('aria-hidden', idx===0?'true':'false');
+        if (shell && shell.classList.contains('has-switch')) {
+            shell.classList.toggle('carousel-shell--btn-left',  idx===1);
+            shell.classList.toggle('carousel-shell--btn-right', idx===0);
+        }
+        if (btn && !btn.hidden) {
+            btn.classList.toggle('model-switch-fab--at-start', idx===1);
+            btn.textContent = idx===0 ? 'New Response' : 'Verified model';
+        }
+    }
+    function showModelSwitchAfterVerify() {
+        const shell=$('answerCarouselShell'), btn=$('btnModelSwitch');
+        if (shell) shell.classList.add('has-switch');
+        if (btn) { btn.hidden=false; btn.classList.add('show'); setModelSlide(modelSlideIndex); }
+    }
+
+    /* ══ FLOW ══════════════════════════════════════════════════════ */
+    function setLocked(on) {
+        serviceLocked = on;
+        document.body.classList.toggle('service-locked', on);
+        $('gateBanner').style.display = on ? 'flex' : 'none';
+        $('qInput').disabled = on;
+    }
+    function buildCiteSummary(bodyEl, summaryEl) {
+        if (!bodyEl || !summaryEl) return;
+        const ok = bodyEl.querySelectorAll('.cite--ok').length;
+        const bad = bodyEl.querySelectorAll('.cite--bad').length;
+        let h = '';
+        if (ok>0)  h += `<span class="cite-summary-pill cite-summary-pill--ok">✓ ${ok} verified</span>`;
+        if (bad>0) h += `<span class="cite-summary-pill cite-summary-pill--bad">⚠ ${bad} flagged</span>`;
+        summaryEl.innerHTML = h;
+    }
+    function startFlow() {
+        verifyCompleteA = false; verifyCompleteB = false;
+        swipeProgressA = 0; swipeProgressB = 0;
+        manualOverridesA = new Set(); manualOverridesB = new Set();
+        userCorrectA = new Set();
+        document.querySelectorAll('#answerTrack .cite').forEach(el => { el.__wired = false; });
+        syncVerifyChrome(); resetModelCarousel(); setLocked(false);
+        $('successToast').classList.remove('show');
+        $('verifyGateToast').classList.remove('show');
+        clearTimeout(verifyGateToastTimer);
+        $('stageLanding').classList.add('compact');
+        const llw=$('landingLogoWrap'); if(llw) llw.classList.add('hidden');
+        $('ribbonAnalyzing').classList.add('show');
+        $('resultsWrap').classList.remove('show');
+        const sk = `<div class="skeleton-line" style="width:95%"></div><div class="skeleton-line" style="width:88%"></div><div class="skeleton-line" style="width:72%"></div><div class="skeleton-line" style="width:90%;margin-top:16px"></div><div class="skeleton-line" style="width:60%"></div>`;
+        $('answerBody').innerHTML = sk;
+        const bodyB = $('answerBodyB'); if (bodyB) bodyB.innerHTML = sk;
+        setTimeout(() => {
+            $('ribbonAnalyzing').classList.remove('show');
+            $('resultsWrap').classList.add('show');
+            $('answerBody').innerHTML = activeScenario.buildA();
+            if (bodyB) bodyB.innerHTML = activeScenario.buildB();
+            wireCitations();
+            buildCiteSummary($('answerBody'),  $('citeSummaryA'));
+            buildCiteSummary($('answerBodyB'), $('citeSummaryB'));
+            setLocked(true);
+            $('btnOpenVerify').disabled = false;
+            const btnB = $('btnOpenVerifyB');
+            if (btnB) { btnB.disabled = false; btnB.style.display = ''; }
+            syncVerifyChrome();
+        }, 1800);
+    }
+
+    /* ══ SWIPE CARD SYSTEM ═════════════════════════════════════════ */
+    function buildSwipeCard(src) {
+        const isFake = src.isHallucinated;
+        const card = document.createElement('div');
+        card.className = `swipe-card ${isFake ? 'swipe-card--fake' : 'swipe-card--ok'}`;
+        card.innerHTML = `
+            <span class="swipe-card-badge ${isFake ? 'badge--bad' : 'badge--ok'}">
+                ${isFake ? `❌ ${src.badgeReason || 'Not found in DB (hallucination suspected)'}` : '✅ Verified in DB'}
+            </span>
+            <div class="swipe-card-title">${src.label}: &ldquo;${src.citeText}&rdquo;</div>
+            <div class="swipe-card-meta">${src.authors}<br>${src.year} · ${src.journal}</div>
+            <div class="swipe-card-doi">DOI: ${src.doi}</div>
+            ${src.summary ? `<div class="swipe-card-summary">${src.summary}</div>` : ''}
+            <div class="swipe-card-source-wrap">
+                <button class="swipe-card-source-btn swipe-card-source-btn--ok" type="button">↗ View Source</button>
+                ${src.shotImage ? `<div class="swipe-card-source-preview"><img src="${src.shotImage}" alt="source preview" draggable="false"></div>` : ''}
+            </div>
+            <div class="swipe-card-instruction">← Correct &nbsp;|&nbsp; Incorrect →</div>`;
+
+        const sourceBtn = card.querySelector('.swipe-card-source-btn');
+        sourceBtn.addEventListener('mousedown', e => e.stopPropagation());
+        sourceBtn.addEventListener('touchstart', e => e.stopPropagation(), {passive: true});
+        sourceBtn.addEventListener('click', e => { e.stopPropagation(); window.open(src.url, '_blank', 'noopener,noreferrer'); });
+        return card;
+    }
+
+    function updateSwipeCounter() {
+        const total = swipeList.length, done = swipeIndex;
+        $('swipeCounterText').textContent = done >= total ? `${total} / ${total}` : `${done+1} / ${total}`;
+        $('swipeProgressFill').style.width = (total>0 ? (done/total)*100 : 0) + '%';
+    }
+
+    function getActiveCard() { return $('swipeDeck').querySelector('.swipe-card'); }
+
+    function updateSideHints() {
+        const showHints = swipeIndex === 0 && swipeIndex < swipeList.length;
+        $('swipeOverlay').classList.toggle('swipe-show-hints', showHints);
+    }
+
+    function mountNextCard() {
+        const deck = $('swipeDeck');
+        const old = deck.querySelector('.swipe-card'); if (old) old.remove();
+
+        if (swipeIndex >= swipeList.length) {
+            deck.style.display = 'none';
+            $('swipeDoneBanner').classList.add('show');
+            $('swipeProgressFill').style.width = '100%';
+            $('swipeCounterText').textContent = `${swipeList.length} / ${swipeList.length}`;
+            const fb = $('swipeFooterBtn'); fb.textContent = 'Complete Verification ✓'; fb.classList.add('complete');
+            updateSideHints();
+            return;
+        }
+
+        const card = buildSwipeCard(swipeList[swipeIndex]);
+        if (!swipeTutorialDone && swipeIndex === 0) card.classList.add('tutorial-anim');
+        deck.appendChild(card);
+        updateSwipeCounter();
+        updateSideHints();
+        wireCardDrag(card);
+    }
+
+    function resetBgPanels() {
+        $('swipeBgLeft').style.opacity = $('swipeBgRight').style.opacity = '0';
+    }
+
+    function animateCardOff(card, direction, callback) {
+        swipeAnimating = true;
+        card.style.transition = 'transform 0.38s cubic-bezier(0.4,0,0.2,1), opacity 0.38s';
+        const xOff = direction==='left' ? -500 : 500;
+        const rot  = direction==='left' ? -25  : 25;
+        card.style.transform = `translateX(${xOff}px) rotate(${rot}deg)`;
+        card.style.opacity = '0';
+        setTimeout(() => {
+            resetBgPanels();
+            swipeAnimating = false;
+            if (callback) callback();
+        }, 380);
+    }
+
+    function showSwipeWarning(msg) {
+        const el = $('swipeWarningToast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(warnTimer);
+        warnTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    function recordUserChoice(src, direction) {
+        if (currentVerifyModel !== 'A') return;
+        if (direction === 'left') userCorrectA.add(src.id);
+        else userCorrectA.delete(src.id);
+    }
+
+    function processSwipe(direction) {
+        if (swipeAnimating || swipeIndex >= swipeList.length) return;
+        const card = getActiveCard(); if (!card) return;
+        swipeTutorialDone = true;
+        const src = swipeList[swipeIndex];
+        const isWrong = (src.isHallucinated && direction === 'left') ||
+                        (!src.isHallucinated && direction === 'right');
+        if (isWrong) {
+            card.style.transition = 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)';
+            card.style.transform = 'translateX(0) rotate(0deg)';
+            resetBgPanels();
+            const msg = src.isHallucinated
+                ? 'This source was flagged as unverified (hallucination suspected). Are you sure you want to mark it as Correct?'
+                : 'This source was verified in the database. Are you sure you want to mark it as Incorrect?';
+            $('swipeWarnBody').textContent = msg;
+            $('swipeWarnDialog').classList.add('show');
+            pendingSwipeCallback = () => {
+                if (currentVerifyModel === 'B') manualOverridesB.add(src.id);
+                else manualOverridesA.add(src.id);
+                recordUserChoice(src, direction);
+                animateCardOff(card, direction, () => { swipeIndex++; mountNextCard(); });
+            };
+            return;
+        }
+        if (currentVerifyModel === 'B') manualOverridesB.delete(src.id);
+        else manualOverridesA.delete(src.id);
+        recordUserChoice(src, direction);
+        animateCardOff(card, direction, () => { swipeIndex++; mountNextCard(); });
+    }
+
+    function wireCardDrag(card) {
+        function onStart(clientX) {
+            if (swipeAnimating) return;
+            isDragging = true; activeDragCard = card;
+            dragStartX = clientX; dragCurrentX = 0;
+            card.classList.remove('tutorial-anim');
+            card.style.animation = 'none';
+            card.style.transition = 'none';
+        }
+        function onMove(clientX) {
+            if (!isDragging || activeDragCard !== card) return;
+            dragCurrentX = clientX - dragStartX;
+            card.style.transform = `translateX(${dragCurrentX}px) rotate(${dragCurrentX/18}deg)`;
+            const progress = Math.max(0, (Math.abs(dragCurrentX) - 30) / (SWIPE_THRESHOLD - 30));
+            const alpha = Math.min(0.38, progress * 0.38);
+            if (dragCurrentX < 0) {
+                $('swipeBgLeft').style.opacity  = alpha;
+                $('swipeBgRight').style.opacity = '0';
+            } else {
+                $('swipeBgRight').style.opacity = alpha;
+                $('swipeBgLeft').style.opacity  = '0';
+            }
+        }
+        function onEnd() {
+            if (!isDragging || activeDragCard !== card) return;
+            isDragging = false; activeDragCard = null;
+            if (Math.abs(dragCurrentX) >= SWIPE_THRESHOLD) {
+                processSwipe(dragCurrentX < 0 ? 'left' : 'right');
+            } else {
+                resetBgPanels();
+                void card.offsetWidth; // force reflow so transition starts from current position
+                card.style.transition = 'transform 0.4s cubic-bezier(0.34,1.56,0.64,1)';
+                card.style.transform = 'translateX(0) rotate(0deg)';
+            }
+            dragCurrentX = 0;
+        }
+
+        card.addEventListener('mousedown',  e => { e.preventDefault(); onStart(e.clientX); });
+        window.addEventListener('mousemove', e => { if (isDragging) onMove(e.clientX); });
+        window.addEventListener('mouseup',   () => { if (isDragging) onEnd(); });
+        card.addEventListener('touchstart', e => onStart(e.touches[0].clientX), {passive:true});
+        card.addEventListener('touchmove',  e => onMove(e.touches[0].clientX),  {passive:true});
+        card.addEventListener('touchend',   () => onEnd());
+    }
+
+    /* ── Open / close ── */
+    function openVerify(which) {
+        currentVerifyModel = which === 'B' ? 'B' : 'A';
+        const list = currentVerifyModel === 'B' ? activeScenario.sourcesB : activeScenario.sourcesA;
+        const alreadyDone = currentVerifyModel === 'B' ? verifyCompleteB : verifyCompleteA;
+
+        const savedProgress = currentVerifyModel === 'B' ? swipeProgressB : swipeProgressA;
+        swipeList = list; swipeIndex = alreadyDone ? list.length : savedProgress;
+        swipeAnimating = false; isDragging = false;
+
+        $('swipeModelLabel').textContent = currentVerifyModel==='B' ? 'Comparison model' : 'Primary model';
+        resetBgPanels();
+        $('swipeDoneBanner').classList.remove('show');
+        $('swipeDeck').style.display = '';
+        const fb = $('swipeFooterBtn'); fb.textContent = '← Go Back'; fb.classList.remove('complete');
+
+        mountNextCard();
+        $('swipeOverlay').classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeVerify() {
+        $('swipeWarnDialog').classList.remove('show');
+        pendingSwipeCallback = null;
+        if (currentVerifyModel === 'B') swipeProgressB = swipeIndex;
+        else swipeProgressA = swipeIndex;
+        $('swipeOverlay').classList.remove('show', 'swipe-show-hints');
+        document.body.style.overflow = '';
+        isDragging = false; resetBgPanels();
+        clearTimeout(warnTimer); $('swipeWarningToast').classList.remove('show');
+        const old = $('swipeDeck').querySelector('.swipe-card'); if (old) old.remove();
+    }
+
+    function goBackCard() {
+        if (swipeAnimating) return;
+        if (swipeIndex <= 0) { closeVerify(); return; }
+        swipeIndex--;
+        resetBgPanels();
+        $('swipeDoneBanner').classList.remove('show');
+        $('swipeDeck').style.display = '';
+        const fb = $('swipeFooterBtn'); fb.textContent = '← Go Back'; fb.classList.remove('complete');
+        const old = $('swipeDeck').querySelector('.swipe-card'); if (old) old.remove();
+        const card = buildSwipeCard(swipeList[swipeIndex]);
+        $('swipeDeck').appendChild(card);
+        updateSwipeCounter();
+        updateSideHints();
+        wireCardDrag(card);
+    }
+
+    function buildUserDerivedResponseHTML(sources) {
+        if (sources.length === 0) {
+            return `<p style="color:#64748b;font-style:italic;line-height:1.6">You did not mark any sources as Correct, so the revised response has no citations to draw from.</p>`;
+        }
+        const c = (src) => `<span class="cite cite--ok" tabindex="0" data-src="${src.id}" role="button">${src.authors.split(',')[0]} et al., ${src.year}${makePrev(src)}</span>`;
+        const n = sources.length;
+        return `<p>Here is a revised response drawing only on the ${n} source${n===1?'':'s'} you marked as Correct.</p>
+<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
+${sources.map(s => `<li>${c(s)} — &ldquo;${s.citeText}.&rdquo; ${s.summary || ''}</li>`).join('\n')}
+</ol>`;
+    }
+
+    function rebuildModelBFromUserSelections() {
+        if (!activeScenario) return;
+        const userSources = activeScenario.sourcesA.filter(s => userCorrectA.has(s.id));
+        const bodyB = $('answerBodyB');
+        if (!bodyB) return;
+        bodyB.innerHTML = buildUserDerivedResponseHTML(userSources);
+        buildCiteSummary(bodyB, $('citeSummaryB'));
+        bodyB.querySelectorAll('.cite').forEach(c => c.classList.add('verified-done'));
+        verifyCompleteB = true;
+        const btnB = $('btnOpenVerifyB');
+        if (btnB) btnB.style.display = 'none';
+        const headLabelB = document.querySelector('#answerHeadB .answer-head-label');
+        if (headLabelB) headLabelB.textContent = 'Assistant · Revised using your verified sources';
+        wireCitations();
+    }
+
+    function completeVerify() {
+        if (!$('swipeFooterBtn').classList.contains('complete')) return;
+        const overrides = currentVerifyModel === 'B' ? manualOverridesB : manualOverridesA;
+        const prefix = currentVerifyModel === 'B' ? 'b' : 's';
+        if (currentVerifyModel === 'B') {
+            verifyCompleteB = true;
+        } else {
+            verifyCompleteA = true;
+            setLocked(false);
+            rebuildModelBFromUserSelections();
+            showModelSwitchAfterVerify();
+        }
+        document.querySelectorAll(`#answerTrack .cite[data-src^="${prefix}"]`).forEach(c => {
+            c.classList.add('verified-done');
+            const srcId = c.getAttribute('data-src');
+            if (overrides.has(srcId)) {
+                c.classList.add('cite--manual');
+                c.title = 'Manually verified by you';
+                const srcData = swipeList.find(s => s.id === srcId);
+                const preview = c.querySelector('.cite-preview');
+                if (preview && srcData) {
+                    const label = document.createElement('div');
+                    label.className = 'cite-manual-label';
+                    label.textContent = srcData.isHallucinated
+                        ? '✎ Manually selected as Correct'
+                        : '✎ Manually selected as Incorrect';
+                    preview.insertBefore(label, preview.firstChild);
+                }
+            }
+        });
+        syncVerifyChrome(); closeVerify();
+        $('successToast').classList.add('show');
+        setTimeout(()=>$('successToast').classList.remove('show'), 4000);
+    }
+
+    /* ══ CITE PREVIEW POSITIONING ══════════════════════════════════ */
+    function wireCitePreviewPositioning() {
+        const track=$('answerTrack'); if (!track) return;
+        const margin=10, gap=12; let hoveredCite=null;
+        function restore(cite) {
+            const prev=cite.__cpn||cite.querySelector('.cite-preview'); if(!prev||!cite.__cpr) return;
+            const {parent,next}=cite.__cpr; cite.__cpr=null;
+            if(prev.parentNode!==document.body) return;
+            if(next&&next.parentNode===parent) parent.insertBefore(prev,next); else parent.appendChild(prev);
+        }
+        function positionFixed(cite,retry=0) {
+            const prev=cite.__cpn||cite.querySelector('.cite-preview'); if(!prev) return;
+            if(!cite.__cpn) cite.__cpn=prev;
+            if(prev.parentNode!==document.body){cite.__cpr={parent:prev.parentNode,next:prev.nextSibling};document.body.appendChild(prev);}
+            prev.classList.add('cite-preview--fixed');
+            const cr=cite.getBoundingClientRect(),pr=prev.getBoundingClientRect();
+            const w=pr.width>2?pr.width:Math.min(720,window.innerWidth*0.94);
+            const h=pr.height>2?pr.height:Math.min(520,window.innerHeight*0.78);
+            if(pr.width<2||pr.height<2){if(retry<12)requestAnimationFrame(()=>positionFixed(cite,retry+1));return;}
+            let left=cr.left+cr.width/2-w/2;left=Math.max(margin,Math.min(left,window.innerWidth-w-margin));
+            let top=cr.top-h-gap,below=false;
+            if(top<margin){top=cr.bottom+gap;below=true;}
+            if(top+h>window.innerHeight-margin)top=Math.max(margin,window.innerHeight-margin-h);
+            prev.classList.toggle('cite-preview--below',below);
+            prev.style.left=`${left}px`;prev.style.top=`${top}px`;
+        }
+        function clearFixed(cite) {
+            const prev=cite.__cpn||cite.querySelector('.cite-preview');if(!prev)return;
+            prev.classList.remove('cite-preview--fixed','cite-preview--below');
+            prev.style.left='';prev.style.top='';restore(cite);cite.__cpn=null;
+        }
+        track.addEventListener('mouseover',e=>{const c=e.target.closest('.cite');if(!c||!track.contains(c))return;if(e.relatedTarget&&c.contains(e.relatedTarget))return;hoveredCite=c;requestAnimationFrame(()=>positionFixed(c));});
+        track.addEventListener('mouseout', e=>{const c=e.target.closest('.cite');if(!c||!track.contains(c))return;if(e.relatedTarget&&c.contains(e.relatedTarget))return;hoveredCite=null;clearFixed(c);});
+        track.addEventListener('focusin',  e=>{const c=e.target.closest('.cite');if(!c||!track.contains(c))return;hoveredCite=c;requestAnimationFrame(()=>positionFixed(c));});
+        track.addEventListener('focusout', e=>{const c=e.target.closest('.cite');if(!c||!track.contains(c))return;if(e.relatedTarget&&c.contains(e.relatedTarget))return;hoveredCite=null;clearFixed(c);});
+        track.addEventListener('load',e=>{const img=e.target;if(!img||img.tagName!=='IMG')return;const w=img.closest('.cite-preview');if(!w)return;if(hoveredCite&&(hoveredCite.__cpn===w||hoveredCite.contains(w)))positionFixed(hoveredCite);},true);
+        window.addEventListener('resize',()=>{if(hoveredCite)positionFixed(hoveredCite);});
+        document.addEventListener('scroll',()=>{if(hoveredCite)positionFixed(hoveredCite);},true);
+    }
+
+    /* ══ SOURCE PANEL ══════════════════════════════════════════════ */
+    function openSourcePanel(url, label) {
+        const frame=$('linkFrame'),errBox=$('linkErrorBox'),fallback=$('linkFallback');
+        $('linkPanelTitle').textContent = label ? `"${label}"` : 'View Source';
+        $('linkOpenTab').href = url;
+        $('linkFallbackBtn').href = url;
+        $('linkOverlay').classList.add('show');
+        $('linkPanel').classList.add('open');
+        $('linkPanel').setAttribute('aria-hidden','false');
+        errBox.classList.remove('show'); errBox.innerHTML='';
+        fallback.classList.remove('show'); frame.onload=null;
+        frame.style.display='block'; frame.src=url;
+        // Show fallback if frame can't load (X-Frame-Options blocks access)
+        function checkBlocked() {
+            try { const d=frame.contentDocument; if(!d||!d.body||d.body.innerHTML.length<30) fallback.classList.add('show'); }
+            catch { fallback.classList.add('show'); }
+        }
+        frame.onload = checkBlocked;
+        setTimeout(checkBlocked, 2000);
+    }
+    function closeSourcePanel() {
+        $('linkOverlay').classList.remove('show');
+        $('linkPanel').classList.remove('open');
+        $('linkPanel').setAttribute('aria-hidden','true');
+        $('linkFrame').src='about:blank'; $('linkFrame').onload=null;
+        $('linkErrorBox').classList.remove('show'); $('linkFallback').classList.remove('show');
+    }
+
+    function wireCitations() {
+        document.querySelectorAll('#answerTrack .cite').forEach(el=>{
+            if (el.__wired) return;
+            el.__wired = true;
+            el.addEventListener('click',e=>{
+                e.preventDefault();e.stopPropagation();
+                const id=el.getAttribute('data-src');
+                if(citationBlockedUntilVerify(id)){showVerifyRequiredHint(verifyButtonForCitationEl(el));return;}
+                const s=resolveSource(id);if(!s)return;
+                el.classList.add('cite--pulse');setTimeout(()=>el.classList.remove('cite--pulse'),380);
+                window.open(s.url, '_blank', 'noopener,noreferrer');
+            });
+            el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click();}});
+        });
+    }
+
+    /* ══ CLIPBOARD BLOCK ═══════════════════════════════════════════ */
+    function selectionInAnswer() {
+        const sel=document.getSelection();if(!sel||!sel.rangeCount)return false;
+        const ra=$('answerBody'),rb=$('answerBodyB');if(!ra)return false;
+        let n=sel.getRangeAt(0).commonAncestorContainer;if(n.nodeType===3)n=n.parentElement;
+        return ra.contains(n)||(rb&&rb.contains(n));
+    }
+    function canCopy() {
+        const sel=document.getSelection();if(!sel||!sel.rangeCount)return false;
+        const ra=$('answerBody'),rb=$('answerBodyB');
+        let n=sel.getRangeAt(0).commonAncestorContainer;if(n.nodeType===3)n=n.parentElement;
+        if(ra&&ra.contains(n))return verifyCompleteA;
+        if(rb&&rb.contains(n))return verifyCompleteB;
+        return false;
+    }
+    function clipboardBlock(e) {
+        if(!$('resultsWrap').classList.contains('show'))return;
+        if(canCopy())return;
+        if(!selectionInAnswer())return;
+        const t=(document.getSelection()&&document.getSelection().toString())||'';
+        if(t.length<3)return;
+        e.preventDefault();if(e.clipboardData)e.clipboardData.setData('text/plain','');
+        /* Determine which panel the selection is in → scroll to that verify button */
+        let btn=$('btnOpenVerify');
+        const sel=document.getSelection();
+        if(sel&&sel.rangeCount){
+            const rb=$('answerBodyB');
+            let n=sel.getRangeAt(0).commonAncestorContainer;
+            if(n.nodeType===3)n=n.parentElement;
+            if(rb&&rb.contains(n))btn=$('btnOpenVerifyB');
+        }
+        showVerifyRequiredHint(btn);
+    }
+    document.addEventListener('copy',clipboardBlock);
+    document.addEventListener('cut', clipboardBlock);
+
+    /* ══ EVENT WIRING ══════════════════════════════════════════════ */
+    $('btnOpenVerify').addEventListener('click',  ()=>openVerify('A'));
+    $('btnOpenVerifyB').addEventListener('click', ()=>openVerify('B'));
+    $('btnModelSwitch').addEventListener('click', ()=>setModelSlide(modelSlideIndex===0?1:0));
+    $('swipeCloseBtn').addEventListener('click', closeVerify);
+    $('swipeWarnCancel').addEventListener('click', () => {
+        $('swipeWarnDialog').classList.remove('show');
+        pendingSwipeCallback = null;
+    });
+    $('swipeWarnProceed').addEventListener('click', () => {
+        $('swipeWarnDialog').classList.remove('show');
+        if (pendingSwipeCallback) { pendingSwipeCallback(); pendingSwipeCallback = null; }
+    });
+    $('swipeFooterBtn').addEventListener('click', () => {
+        if ($('swipeFooterBtn').classList.contains('complete')) completeVerify();
+        else goBackCard();
+    });
+    $('linkClose').addEventListener('click',   closeSourcePanel);
+    $('linkOverlay').addEventListener('click', closeSourcePanel);
+
+    function loadScenario(sc) {
+        if (serviceLocked) return;
+        activeScenario = sc;
+        const t = $('qInput'); t.value = sc.demoQ; t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px';
+        startFlow();
+    }
+    $('btnScenario1').addEventListener('click', () => loadScenario(SCENARIO_1));
+    $('btnScenario2').addEventListener('click', () => loadScenario(SCENARIO_2));
+
+    $('qInput').addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.shiftKey&&!serviceLocked&&activeScenario){e.preventDefault();startFlow();} });
+    $('qInput').addEventListener('input', () => { const t=$('qInput'); t.style.height='auto'; t.style.height=t.scrollHeight+'px'; });
+    $('btnSend').addEventListener('click',  ()=>{ if(!serviceLocked&&activeScenario)startFlow(); });
+
+    document.addEventListener('keydown',e=>{
+        if(e.key!=='Escape')return;
+        if($('linkPanel').classList.contains('open')){closeSourcePanel();e.preventDefault();}
+        else if($('swipeOverlay').classList.contains('show')){closeVerify();e.preventDefault();}
+        else if($('historyPanel').classList.contains('open')){closeHistory();e.preventDefault();}
+    });
+
+    /* ── History sidebar ── */
+    const historyToggleBtn=$('btnHistoryToggle'),historyPanel=$('historyPanel'),historyOverlay=$('historyOverlay');
+    function openHistory()  { historyPanel.classList.add('open');historyPanel.setAttribute('aria-hidden','false');historyOverlay.classList.add('show');historyToggleBtn.classList.add('open');historyToggleBtn.setAttribute('aria-expanded','true'); }
+    function closeHistory() { historyPanel.classList.remove('open');historyPanel.setAttribute('aria-hidden','true');historyOverlay.classList.remove('show');historyToggleBtn.classList.remove('open');historyToggleBtn.setAttribute('aria-expanded','false'); }
+    historyToggleBtn.addEventListener('click',()=>historyPanel.classList.contains('open')?closeHistory():openHistory());
+    historyOverlay.addEventListener('click',closeHistory);
+    $('historyList').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('history-item')){e.preventDefault();e.target.click();}});
+    $('btnNewChat').addEventListener('click',()=>{
+        closeHistory();$('qInput').value='';
+        $('resultsWrap').classList.remove('show');$('stageLanding').classList.remove('compact');
+        const llw=$('landingLogoWrap');if(llw)llw.classList.remove('hidden');
+        setLocked(false);$('successToast').classList.remove('show');
+        verifyCompleteA=false;verifyCompleteB=false;swipeProgressA=0;swipeProgressB=0;
+        manualOverridesA=new Set();manualOverridesB=new Set();
+        userCorrectA=new Set();
+        const btnB=$('btnOpenVerifyB');if(btnB){btnB.style.display='';}
+        syncVerifyChrome();resetModelCarousel();
+    });
+
+    /* ── Image lightbox ── */
+    const imgLightbox=$('imgLightbox'),imgLightboxImg=$('imgLightboxImg');
+    function openImgLightbox(src,alt){imgLightboxImg.src=src;imgLightboxImg.alt=alt||'';imgLightbox.classList.add('show');document.body.style.overflow='hidden';}
+    function closeImgLightbox(){imgLightbox.classList.remove('show');document.body.style.overflow='';}
+    document.addEventListener('click',e=>{const img=e.target.closest('.v-shot-img');if(img){e.stopPropagation();openImgLightbox(img.src,img.alt);}});
+    $('imgLightboxClose').addEventListener('click',closeImgLightbox);
+    imgLightbox.addEventListener('click',e=>{if(e.target===imgLightbox||e.target===imgLightboxImg)closeImgLightbox();});
+
+    wireCitePreviewPositioning();
+
+    /* ══ TUTORIAL MODE — auto-fill + guided steps ═════════════════ */
+    /* (No URL-param study init needed — this file IS the tutorial)  */
+
+    /* ══ GUIDED TUTORIAL ══════════════════════════════════════════ */
+    (function() {
+        let _obs = null, _nextFn = null, _skipFn = null, _pulseEl = null;
+
+        function clearPulse() { if (_pulseEl) { _pulseEl.remove(); _pulseEl = null; } }
+
+        function addPulse(id) {
+            clearPulse();
+            const el = $(id); if (!el) return;
+            const r = el.getBoundingClientRect();
+            const dot = document.createElement('div');
+            dot.className = 'tuto-pulse-dot';
+            dot.style.cssText = `top:${Math.max(0, r.top - 5)}px;left:${Math.max(0, r.right - 6)}px;`;
+            document.body.appendChild(dot);
+            _pulseEl = dot;
+        }
+
+        function placeHelper(id, opts) {
+            const helper = $('tutoHelper');
+            helper.classList.remove('on');
+            opts = opts || {};
+            const el = $(id);
+            if (!el) { helper.style.cssText = 'top:60px;right:16px;left:auto;'; helper.classList.add('on'); return; }
+            try { el.scrollIntoView({ block: 'nearest' }); } catch(e) {}
+            requestAnimationFrame(() => {
+                const r = el.getBoundingClientRect();
+                const hw = 268, gap = 12, mg = 12;
+                let top, left;
+                const spaceBelow = window.innerHeight - r.bottom - gap;
+                const spaceAbove = r.top - gap;
+                if (spaceBelow >= 80 || spaceBelow >= spaceAbove) { top = r.bottom + gap; }
+                else { top = r.top - gap - 190; }
+                left = r.left;
+                left = Math.max(mg, Math.min(left, window.innerWidth - hw - mg));
+                top  = Math.max(mg, Math.min(top,  window.innerHeight - 220));
+                top += (opts.dy || 0);
+                helper.style.cssText = `top:${Math.max(mg, top)}px;left:${left}px;`;
+                helper.classList.add('on');
+                addPulse(id);
+            });
+        }
+
+        function setContent(stepLabel, title, body, nextLabel, hintText, isLast) {
+            $('tutoHelperStep').textContent  = stepLabel;
+            $('tutoHelperTitle').textContent = title;
+            $('tutoHelperBody').innerHTML    = body;
+            const hint = $('tutoHelperHint');
+            if (hintText) { hint.textContent = hintText; hint.style.display = 'block'; }
+            else           { hint.style.display = 'none'; }
+            const btn = $('tutoNext');
+            btn.textContent = nextLabel || 'Next →';
+            btn.classList.toggle('last', !!isLast);
+            btn.style.opacity = nextLabel ? '' : '0.45';
+            btn.style.pointerEvents = nextLabel ? '' : 'none';
+        }
+
+        function bindNext(fn) {
+            const btn = $('tutoNext');
+            if (_nextFn) btn.removeEventListener('click', _nextFn);
+            _nextFn = fn; if (fn) btn.addEventListener('click', fn);
+        }
+        function bindSkip(fn) {
+            const btn = $('tutoSkip');
+            if (_skipFn) btn.removeEventListener('click', _skipFn);
+            _skipFn = fn; if (fn) btn.addEventListener('click', fn);
+        }
+
+        function waitFor(elId, cls, cb) {
+            if (_obs) { _obs.disconnect(); _obs = null; }
+            const el = $(elId);
+            if (el && el.classList.contains(cls)) { setTimeout(cb, 350); return; }
+            _obs = new MutationObserver(() => {
+                if (el && el.classList.contains(cls)) { _obs.disconnect(); _obs = null; setTimeout(cb, 380); }
+            });
+            if (el) _obs.observe(el, { attributes:true, attributeFilter:['class'] });
+        }
+
+        function waitForVisible(elId, cb) {
+            if (_obs) { _obs.disconnect(); _obs = null; }
+            const el = $(elId);
+            if (el && !el.hidden) { setTimeout(cb, 450); return; }
+            _obs = new MutationObserver(() => {
+                if (el && !el.hidden) { _obs.disconnect(); _obs = null; setTimeout(cb, 450); }
+            });
+            if (el) _obs.observe(el, { attributes:true, attributeFilter:['hidden'] });
+        }
+
+        function dismiss() {
+            $('tutoHelper').classList.remove('on', 'slim');
+            $('tutoNext').style.display = '';
+            clearPulse();
+            if (_obs) { _obs.disconnect(); _obs = null; }
+        }
+
+        /* ── Step 0: prompt ready — point to send button ── */
+        function step0() {
+            setContent(
+                'Tutorial · Start',
+                'Ready to Begin?',
+                'We\'ve pre-loaded a sample AI research response. Click the <b>→</b> button to run it through ScholarCheck.',
+                null, null, false
+            );
+            $('tutoNext').style.display = 'none';
+            placeHelper('btnSend');
+            $('tutoClose').onclick = dismiss;
+            bindSkip(dismiss);
+            function onSend() {
+                $('btnSend').removeEventListener('click', onSend, true);
+                waitFor('resultsWrap', 'show', step1);
+            }
+            $('btnSend').addEventListener('click', onSend, true);
+        }
+
+        /* ── Step 1: verification badges ── */
+        function step1() {
+            dismiss();
+            setContent(
+                'Step 1 of 4',
+                'Verification Badges',
+                '<b style="color:#16a34a">Green</b> = found in academic databases. <b style="color:#dc2626">Red</b> = flagged as potentially hallucinated.<br><br>Hover any citation tag to preview the paper.',
+                'Next →', null, false
+            );
+            placeHelper('citeSummaryA');
+            $('tutoClose').onclick = dismiss;
+            bindNext(step2); bindSkip(dismiss);
+        }
+
+        /* ── Step 2: copy blocked, verify sources ── */
+        function step2() {
+            dismiss();
+            setContent(
+                'Step 2 of 4',
+                'Copying is Blocked',
+                'You can\'t copy this AI response yet. ScholarCheck requires you to verify the sources first.<br><br>Click <b>Verify Sources</b> to open the review panel.',
+                null, '↓ Click Verify Sources to continue', false
+            );
+            placeHelper('btnOpenVerify');
+            $('tutoClose').onclick = dismiss;
+            bindSkip(dismiss);
+            function onVerify() {
+                $('btnOpenVerify').removeEventListener('click', onVerify, true);
+                waitFor('swipeOverlay', 'show', step3);
+            }
+            $('btnOpenVerify').addEventListener('click', onVerify, true);
+        }
+
+        /* ── Step 3: swipe cards — wait for all done ── */
+        function step3() {
+            dismiss();
+            $('tutoHelper').classList.add('slim');
+            setContent(
+                'Step 3 of 4',
+                'Review Each Paper',
+                'Read each citation carefully.<br><b>← Swipe left</b> if correct and relevant.<br><b>Swipe right →</b> if wrong or unrelated.<br><br>Swipe through all papers to continue.',
+                null, null, false
+            );
+            placeHelper('swipeDeck', { dy: -30 });
+            $('tutoClose').onclick = dismiss;
+            bindSkip(dismiss);
+            waitForVisible('badgeVerifiedA', step4);
+        }
+
+        /* ── Step 4: verification complete, copy unlocked — just dismiss ── */
+        function step4() {
+            dismiss(); /* successToast from completeVerify() already tells user copy is unlocked */
+        }
+
+        /* ── Boot: auto-fill tutorial prompt ── */
+        const q = $('qInput');
+        q.value = SCENARIO_TUTORIAL.demoQ;
+        q.style.height = 'auto';
+        q.style.height = q.scrollHeight + 'px';
+        activeScenario = SCENARIO_TUTORIAL;
+
+        setTimeout(step0, 300);
+    })();
+    </script>
+</body>
+</html>
