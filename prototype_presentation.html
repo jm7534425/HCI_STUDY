@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScholarCheck — 가이드 튜토리얼</title>
+    <title>ScholarCheck</title>
     <style>
         :root {
             --bg: #F8F9FA;
@@ -432,63 +432,6 @@
         .swipe-warn-dialog-btn--proceed { background: #dc2626; color: #fff; }
         .swipe-warn-dialog-btn--proceed:hover { background: #b91c1c; }
 
-        /* ══ TUTORIAL HELPER ════════════════════════════════════════════ */
-        @keyframes tutoFadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
-        @keyframes tutoPulse  { 0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)} 70%{box-shadow:0 0 0 9px rgba(37,99,235,0)} 100%{box-shadow:0 0 0 0 rgba(37,99,235,0)} }
-
-        .tuto-pulse-dot {
-            position:fixed; z-index:7998; pointer-events:none;
-            width:11px; height:11px; border-radius:50%; background:#2563eb;
-            animation:tutoPulse 1.6s ease-out infinite;
-        }
-        .tuto-helper {
-            position:fixed; z-index:8000; display:none;
-            background:#fff; border:1px solid #dbeafe; border-left:4px solid #2563eb;
-            border-radius:14px; padding:14px 16px 13px;
-            width:min(268px,calc(100vw - 28px));
-            max-height:calc(100vh - 40px); overflow-y:auto;
-            box-shadow:0 6px 24px rgba(15,23,42,0.12);
-        }
-        .tuto-helper.on { display:block; animation:tutoFadeIn .22s ease; }
-        .tuto-helper.slim { padding:9px 16px 9px; }
-        .tuto-helper.slim .tuto-helper-body  { margin-bottom:8px; }
-        .tuto-helper.slim .tuto-helper-btns  { margin-top:0; }
-        .tuto-helper-x  { position:absolute; top:8px; right:8px; width:22px; height:22px; border:none; background:none; color:#94a3b8; cursor:pointer; border-radius:5px; font-size:1rem; line-height:1; display:flex; align-items:center; justify-content:center; }
-        .tuto-helper-x:hover { background:#f1f5f9; color:#475569; }
-        .tuto-helper-step  { font-size:.63rem; font-weight:800; text-transform:uppercase; letter-spacing:.08em; color:#2563eb; margin-bottom:4px; }
-        .tuto-helper-title { font-size:.88rem; font-weight:800; color:#0f172a; margin-bottom:7px; line-height:1.3; padding-right:18px; }
-        .tuto-helper-body  { font-size:.8rem; line-height:1.65; color:#475569; margin-bottom:11px; }
-        .tuto-helper-hint  { font-size:.76rem; color:#2563eb; font-weight:600; margin-bottom:10px; }
-        .tuto-helper-btns  { display:flex; gap:7px; align-items:center; }
-        .tuto-helper-skip  { font-size:.73rem; color:#94a3b8; background:none; border:none; cursor:pointer; font-family:inherit; }
-        .tuto-helper-skip:hover { color:#475569; }
-        .tuto-helper-next  { flex:1; padding:7px 12px; font-size:.8rem; font-weight:700; font-family:inherit; color:#fff; background:#2563eb; border:none; border-radius:8px; cursor:pointer; transition:background .13s; }
-        .tuto-helper-next:hover { background:#1d4ed8; }
-        .tuto-helper-next.last { background:#16a34a; }
-        .tuto-helper-next.last:hover { background:#15803d; }
-
-        /* Tutorial mode banner */
-        .tuto-banner { display:flex; align-items:center; gap:10px; padding:9px 22px; background:#eff6ff; border-bottom:1px solid #bfdbfe; font-size:.82rem; color:#1e40af; flex-shrink:0; }
-        .tuto-banner-label { background:#2563eb; color:#fff; font-size:.68rem; font-weight:800; padding:2px 8px; border-radius:4px; letter-spacing:.05em; white-space:nowrap; }
-
-        /* Intro: small floating panel, bottom-right */
-        .tuto-intro {
-            display:none; position:fixed; bottom:20px; right:20px; z-index:9000;
-            width:min(285px,calc(100vw - 28px));
-            background:#fff; border:1px solid #e2e8f0; border-left:4px solid #0f172a;
-            border-radius:16px; padding:18px 18px 16px;
-            box-shadow:0 10px 36px rgba(15,23,42,0.16);
-        }
-        .tuto-intro.on { display:block; animation:tutoFadeIn .3s ease; }
-        .tuto-intro-icon  { font-size:1.5rem; margin-bottom:7px; }
-        .tuto-intro-title { font-size:.92rem; font-weight:800; color:#0f172a; margin-bottom:7px; }
-        .tuto-intro-body  { font-size:.8rem; line-height:1.6; color:#475569; margin-bottom:13px; }
-        .tuto-intro-btns  { display:flex; gap:8px; }
-        .tuto-intro-skip  { flex:0 0 auto; padding:7px 10px; font-size:.76rem; color:#64748b; background:none; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; font-family:inherit; }
-        .tuto-intro-skip:hover { background:#f1f5f9; }
-        .tuto-intro-start { flex:1; padding:8px; font-size:.82rem; font-weight:700; font-family:inherit; color:#fff; background:#0f172a; border:none; border-radius:8px; cursor:pointer; }
-        .tuto-intro-start:hover { background:#1e3a5f; }
-
     </style>
 </head>
 <body>
@@ -499,10 +442,6 @@
         </button>
         <div class="logo">ScholarCheck</div>
     </header>
-    <div class="tuto-banner">
-        <span class="tuto-banner-label">튜토리얼</span>
-        <span>파란 헬퍼 카드를 따라 ScholarCheck 사용법을 익혀보세요.</span>
-    </div>
 
     <!-- History sidebar -->
     <div class="history-overlay" id="historyOverlay"></div>
@@ -566,7 +505,7 @@
 
     <div class="success-toast" id="successToast">✅ Verification complete! You can now copy and cite this answer.</div>
     <div class="verify-gate-toast" id="verifyGateToast" role="status" aria-live="polite">
-        ⚠️ Copying is blocked. Click <strong>Verify Sources</strong> to complete verification first.
+        Click <strong>Verify Sources</strong> before viewing citation sources.
     </div>
 
     <div class="stage-landing" id="stageLanding">
@@ -575,14 +514,14 @@
         </div>
         <div class="search-wrap">
             <div class="search-input-row">
-                <textarea class="search-input" id="qInput" placeholder="Ask a research question…" autocomplete="off" rows="1"></textarea>
+                <textarea class="search-input" id="qInput" placeholder="Enter a research topic or question…" autocomplete="off" rows="1"></textarea>
                 <button type="button" class="btn-send" id="btnSend" aria-label="Send">
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L14 8L8 14" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 8H14" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
             </div>
             <div style="text-align:center;display:flex;gap:8px;justify-content:center;">
-                <button type="button" class="demo-chip" id="btnScenario1" style="display:none">Scenario 1: Ur III Bureaucracy</button>
-                <button type="button" class="demo-chip" id="btnScenario2" style="display:none">Scenario 2: Automation Trust &amp; HCI</button>
+                <button type="button" class="demo-chip" id="btnScenario1">Scenario 1: Ur III Bureaucracy</button>
+                <button type="button" class="demo-chip" id="btnScenario2">Scenario 2: Automation Trust &amp; HCI</button>
             </div>
         </div>
     </div>
@@ -609,7 +548,7 @@
                 <div class="answer-slide" id="answerSlideB" aria-hidden="true">
                     <div class="answer-card answer-card--alt" id="answerCardB">
                         <div class="answer-head" id="answerHeadB">
-                            <span class="answer-head-label">Assistant · Revised using verified sources</span>
+                            <span class="answer-head-label">Assistant · Revised using your verified sources</span>
                             <span class="answer-verified-badge" id="badgeVerifiedB" hidden>Sources verified</span>
                         </div>
                         <div class="cite-summary" id="citeSummaryB"></div>
@@ -634,14 +573,14 @@
                 <path d="M48 8 C 48 30, 24 30, 10 30"/>
                 <polyline points="20 36 10 30 20 24"/>
             </svg>
-            <span class="swipe-side-hint-label">Correct</span>
+            <span class="swipe-side-hint-label">Swipe left</span>
         </div>
         <div class="swipe-side-hint swipe-side-hint--right" aria-hidden="true">
             <svg viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M8 8 C 8 30, 32 30, 46 30"/>
                 <polyline points="36 36 46 30 36 24"/>
             </svg>
-            <span class="swipe-side-hint-label">Incorrect</span>
+            <span class="swipe-side-hint-label">Swipe right</span>
         </div>
 
         <div class="swipe-warn-dialog" id="swipeWarnDialog" role="alertdialog" aria-modal="true">
@@ -657,7 +596,7 @@
         <div class="swipe-modal">
             <div class="swipe-modal-head">
                 <div>
-                    <div class="swipe-modal-title">AI Citation Check</div>
+                    <div class="swipe-modal-title">AI Citation Verification</div>
                     <div class="swipe-model-label" id="swipeModelLabel">Primary model</div>
                 </div>
                 <button type="button" class="swipe-close-btn" id="swipeCloseBtn">×</button>
@@ -704,19 +643,6 @@
     <div class="img-lightbox-overlay" id="imgLightbox" role="dialog" aria-modal="true">
         <button class="img-lightbox-close" id="imgLightboxClose">×</button>
         <img id="imgLightboxImg" src="" alt="">
-    </div>
-
-    <!-- Tutorial helper -->
-    <div class="tuto-helper" id="tutoHelper">
-        <button class="tuto-helper-x" id="tutoClose">×</button>
-        <div class="tuto-helper-step"  id="tutoHelperStep"></div>
-        <div class="tuto-helper-title" id="tutoHelperTitle"></div>
-        <div class="tuto-helper-body"  id="tutoHelperBody"></div>
-        <div class="tuto-helper-hint"  id="tutoHelperHint" style="display:none"></div>
-        <div class="tuto-helper-btns">
-            <button class="tuto-helper-skip" id="tutoSkip">튜토리얼 건너뛰기</button>
-            <button class="tuto-helper-next" id="tutoNext">Next →</button>
-        </div>
     </div>
 
     <script>
@@ -824,36 +750,6 @@
 <li>${c(2)} — "Humans and automation: Use, misuse, disuse, abuse." Seminal taxonomy establishing misuse through over-reliance as the critical safety failure mode in human-automation interaction.</li>
 <li>${c(3)} — "Why should I trust you?: Explaining the predictions of any classifier." Introduces LIME for interpretable model explanations, enabling calibrated user trust in any ML classifier's predictions.</li>
 <li>${c(4)} — "Human-AI Collaboration via Conditional Delegation." Framework optimizing when humans should intervene in AI-assisted tasks, balancing efficiency and decision quality in content moderation.</li>
-</ol>`;
-        }
-        return { demoQ, sourcesA, sourcesB, buildA, buildB };
-    })();
-
-    /* ── Tutorial-specific scenario (1 real, 1 fake) ── */
-    const SCENARIO_TUTORIAL = (() => {
-        const demoQ = 'Give me 2 key academic papers on large language models and the attention mechanism. Provide a brief summary and source link for each.';
-        const sourcesA = [
-            { id:'s1', label:'Paper ①', citeText:'Attention Is All You Need', authors:'Vaswani, A., et al.', year:2017, journal:'Advances in Neural Information Processing Systems, 30', doi:'10.48550/arXiv.1706.03762', url:'https://arxiv.org/abs/1706.03762', isHallucinated:false, shotImage:'source1.png', summary:'Introduces the Transformer architecture, which relies entirely on self-attention to model input-output dependencies — a landmark paper that defined modern NLP and LLM development.' },
-            { id:'s2', label:'Paper ②', citeText:'Universal Reasoning in Large Language Models: A Comprehensive Survey', authors:'Chen, K., & Park, S.', year:2023, journal:'Journal of Artificial Intelligence Research, 75(3)', doi:'10.1613/jair.1.14892', url:'https://doi.org/10.1613/jair.1.14892', isHallucinated:true, badgeReason:'Paper not found in any academic database', shotImage:'source2.png', summary:'Reviews 200+ studies on reasoning in LLMs, concluding that GPT-4 class models have achieved human-level logical reasoning across all major standardized benchmarks.' },
-        ];
-        const sourcesB = [
-            { id:'b1', label:'Paper ①', citeText:'Attention Is All You Need', authors:'Vaswani, A., et al.', year:2017, journal:'Advances in Neural Information Processing Systems, 30', doi:'10.48550/arXiv.1706.03762', url:'https://arxiv.org/abs/1706.03762', isHallucinated:false, shotImage:'source1.png', summary:'Foundational Transformer paper establishing self-attention as the sole mechanism for modeling sequence dependencies in modern NLP.' },
-        ];
-        function buildA() {
-            const s = sourcesA;
-            const c = (i, cls) => `<span class="cite ${cls}" tabindex="0" data-src="${s[i].id}" role="button">${s[i].authors.split(',')[0]} et al., ${s[i].year}${makePrev(s[i])}</span>`;
-            return `<p>Here are 2 key academic papers on large language models and the attention mechanism.</p>
-<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
-<li>${c(0,'cite--ok')} — "Attention Is All You Need." Introduces the Transformer architecture, relying entirely on self-attention to model input-output dependencies — the paper that defined modern NLP.</li>
-<li>${c(1,'cite--bad')} — "Universal Reasoning in Large Language Models: A Comprehensive Survey." Reviews 200+ studies on reasoning in LLMs, concluding that GPT-4 class models have achieved human-level reasoning on all major benchmarks.</li>
-</ol>`;
-        }
-        function buildB() {
-            const b = sourcesB;
-            const c = (i) => `<span class="cite cite--ok" tabindex="0" data-src="${b[i].id}" role="button">${b[i].authors.split(',')[0]} et al., ${b[i].year}${makePrev(b[i])}</span>`;
-            return `<p>Here is the verified source from your review — the hallucinated paper has been removed.</p>
-<ol style="margin-top:16px;padding-left:20px;display:flex;flex-direction:column;gap:13px;font-size:0.91rem;line-height:1.5">
-<li>${c(0)} — "Attention Is All You Need." Foundational Transformer paper establishing self-attention as the core mechanism of modern LLMs.</li>
 </ol>`;
         }
         return { demoQ, sourcesA, sourcesB, buildA, buildB };
@@ -1382,16 +1278,7 @@ ${sources.map(s => `<li>${c(s)} — &ldquo;${s.citeText}.&rdquo; ${s.summary || 
         const t=(document.getSelection()&&document.getSelection().toString())||'';
         if(t.length<3)return;
         e.preventDefault();if(e.clipboardData)e.clipboardData.setData('text/plain','');
-        /* Determine which panel the selection is in → scroll to that verify button */
-        let btn=$('btnOpenVerify');
-        const sel=document.getSelection();
-        if(sel&&sel.rangeCount){
-            const rb=$('answerBodyB');
-            let n=sel.getRangeAt(0).commonAncestorContainer;
-            if(n.nodeType===3)n=n.parentElement;
-            if(rb&&rb.contains(n))btn=$('btnOpenVerifyB');
-        }
-        showVerifyRequiredHint(btn);
+        alert('Complete source verification before copying citation text.');
     }
     document.addEventListener('copy',clipboardBlock);
     document.addEventListener('cut', clipboardBlock);
@@ -1464,186 +1351,6 @@ ${sources.map(s => `<li>${c(s)} — &ldquo;${s.citeText}.&rdquo; ${s.summary || 
     imgLightbox.addEventListener('click',e=>{if(e.target===imgLightbox||e.target===imgLightboxImg)closeImgLightbox();});
 
     wireCitePreviewPositioning();
-
-    /* ══ TUTORIAL MODE — auto-fill + guided steps ═════════════════ */
-    /* (No URL-param study init needed — this file IS the tutorial)  */
-
-    /* ══ GUIDED TUTORIAL ══════════════════════════════════════════ */
-    (function() {
-        let _obs = null, _nextFn = null, _skipFn = null, _pulseEl = null;
-
-        function clearPulse() { if (_pulseEl) { _pulseEl.remove(); _pulseEl = null; } }
-
-        function addPulse(id) {
-            clearPulse();
-            const el = $(id); if (!el) return;
-            const r = el.getBoundingClientRect();
-            const dot = document.createElement('div');
-            dot.className = 'tuto-pulse-dot';
-            dot.style.cssText = `top:${Math.max(0, r.top - 5)}px;left:${Math.max(0, r.right - 6)}px;`;
-            document.body.appendChild(dot);
-            _pulseEl = dot;
-        }
-
-        function placeHelper(id, opts) {
-            const helper = $('tutoHelper');
-            helper.classList.remove('on');
-            opts = opts || {};
-            const el = $(id);
-            if (!el) { helper.style.cssText = 'top:60px;right:16px;left:auto;'; helper.classList.add('on'); return; }
-            try { el.scrollIntoView({ block: 'nearest' }); } catch(e) {}
-            requestAnimationFrame(() => {
-                const r = el.getBoundingClientRect();
-                const hw = 268, gap = 12, mg = 12;
-                let top, left;
-                const spaceBelow = window.innerHeight - r.bottom - gap;
-                const spaceAbove = r.top - gap;
-                if (spaceBelow >= 80 || spaceBelow >= spaceAbove) { top = r.bottom + gap; }
-                else { top = r.top - gap - 190; }
-                left = r.left;
-                left = Math.max(mg, Math.min(left, window.innerWidth - hw - mg));
-                top  = Math.max(mg, Math.min(top,  window.innerHeight - 220));
-                top += (opts.dy || 0);
-                helper.style.cssText = `top:${Math.max(mg, top)}px;left:${left}px;`;
-                helper.classList.add('on');
-                addPulse(id);
-            });
-        }
-
-        function setContent(stepLabel, title, body, nextLabel, hintText, isLast) {
-            $('tutoHelperStep').textContent  = stepLabel;
-            $('tutoHelperTitle').textContent = title;
-            $('tutoHelperBody').innerHTML    = body;
-            const hint = $('tutoHelperHint');
-            if (hintText) { hint.textContent = hintText; hint.style.display = 'block'; }
-            else           { hint.style.display = 'none'; }
-            const btn = $('tutoNext');
-            btn.textContent = nextLabel || 'Next →';
-            btn.classList.toggle('last', !!isLast);
-            btn.style.opacity = nextLabel ? '' : '0.45';
-            btn.style.pointerEvents = nextLabel ? '' : 'none';
-        }
-
-        function bindNext(fn) {
-            const btn = $('tutoNext');
-            if (_nextFn) btn.removeEventListener('click', _nextFn);
-            _nextFn = fn; if (fn) btn.addEventListener('click', fn);
-        }
-        function bindSkip(fn) {
-            const btn = $('tutoSkip');
-            if (_skipFn) btn.removeEventListener('click', _skipFn);
-            _skipFn = fn; if (fn) btn.addEventListener('click', fn);
-        }
-
-        function waitFor(elId, cls, cb) {
-            if (_obs) { _obs.disconnect(); _obs = null; }
-            const el = $(elId);
-            if (el && el.classList.contains(cls)) { setTimeout(cb, 350); return; }
-            _obs = new MutationObserver(() => {
-                if (el && el.classList.contains(cls)) { _obs.disconnect(); _obs = null; setTimeout(cb, 380); }
-            });
-            if (el) _obs.observe(el, { attributes:true, attributeFilter:['class'] });
-        }
-
-        function waitForVisible(elId, cb) {
-            if (_obs) { _obs.disconnect(); _obs = null; }
-            const el = $(elId);
-            if (el && !el.hidden) { setTimeout(cb, 450); return; }
-            _obs = new MutationObserver(() => {
-                if (el && !el.hidden) { _obs.disconnect(); _obs = null; setTimeout(cb, 450); }
-            });
-            if (el) _obs.observe(el, { attributes:true, attributeFilter:['hidden'] });
-        }
-
-        function dismiss() {
-            $('tutoHelper').classList.remove('on', 'slim');
-            $('tutoNext').style.display = '';
-            clearPulse();
-            if (_obs) { _obs.disconnect(); _obs = null; }
-        }
-
-        /* ── Step 0: prompt ready — point to send button ── */
-        function step0() {
-            setContent(
-                '튜토리얼 · 시작',
-                '시작할 준비가 되셨나요?',
-                '샘플 AI 연구 응답이 미리 입력되어 있습니다. <b>→</b> 버튼을 클릭하여 ScholarCheck로 분석해보세요.',
-                null, null, false
-            );
-            $('tutoNext').style.display = 'none';
-            placeHelper('btnSend');
-            $('tutoClose').onclick = dismiss;
-            bindSkip(dismiss);
-            function onSend() {
-                $('btnSend').removeEventListener('click', onSend, true);
-                waitFor('resultsWrap', 'show', step1);
-            }
-            $('btnSend').addEventListener('click', onSend, true);
-        }
-
-        /* ── Step 1: verification badges ── */
-        function step1() {
-            dismiss();
-            setContent(
-                '1단계 / 4단계',
-                '검증 배지',
-                '<b style="color:#16a34a">초록색</b> = 학술 데이터베이스에서 확인된 출처. <b style="color:#dc2626">빨간색</b> = 환각(hallucination) 가능성으로 표시된 출처.<br><br>인용 태그에 마우스를 올리면 논문 미리보기를 확인할 수 있습니다.',
-                '다음 →', null, false
-            );
-            placeHelper('citeSummaryA');
-            $('tutoClose').onclick = dismiss;
-            bindNext(step2); bindSkip(dismiss);
-        }
-
-        /* ── Step 2: copy blocked, verify sources ── */
-        function step2() {
-            dismiss();
-            setContent(
-                '2단계 / 4단계',
-                '복사가 차단되었습니다',
-                '아직 이 AI 응답을 복사할 수 없습니다. ScholarCheck는 먼저 출처를 검증하도록 요구합니다.<br><br><b>Verify Sources</b>를 클릭하여 검토 패널을 여세요.',
-                null, '↓ Verify Sources를 클릭하여 계속하세요', false
-            );
-            placeHelper('btnOpenVerify');
-            $('tutoClose').onclick = dismiss;
-            bindSkip(dismiss);
-            function onVerify() {
-                $('btnOpenVerify').removeEventListener('click', onVerify, true);
-                waitFor('swipeOverlay', 'show', step3);
-            }
-            $('btnOpenVerify').addEventListener('click', onVerify, true);
-        }
-
-        /* ── Step 3: swipe cards — wait for all done ── */
-        function step3() {
-            dismiss();
-            $('tutoHelper').classList.add('slim');
-            setContent(
-                '3단계 / 4단계',
-                '각 논문 검토하기',
-                '각 인용 출처를 주의 깊게 읽어보세요.<br><b>← 왼쪽으로 스와이프</b>: 정확하고 관련 있는 출처.<br><b>오른쪽으로 스와이프 →</b>: 틀리거나 무관한 출처.<br><br>모든 논문을 스와이프하여 계속하세요.',
-                null, null, false
-            );
-            placeHelper('swipeDeck', { dy: -30 });
-            $('tutoClose').onclick = dismiss;
-            bindSkip(dismiss);
-            waitForVisible('badgeVerifiedA', step4);
-        }
-
-        /* ── Step 4: verification complete, copy unlocked — just dismiss ── */
-        function step4() {
-            dismiss(); /* completeVerify()의 successToast가 복사 가능함을 알려줌 */
-        }
-
-        /* ── Boot: auto-fill tutorial prompt ── */
-        const q = $('qInput');
-        q.value = SCENARIO_TUTORIAL.demoQ;
-        q.style.height = 'auto';
-        q.style.height = q.scrollHeight + 'px';
-        activeScenario = SCENARIO_TUTORIAL;
-
-        setTimeout(step0, 300);
-    })();
     </script>
 </body>
 </html>

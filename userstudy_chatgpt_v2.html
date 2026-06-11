@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatGPT</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Söhne', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+      background: #fff;
+      color: #0d0d0d;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    /* ── SIDEBAR ── */
+    .sidebar {
+      width: 260px;
+      min-width: 260px;
+      background: #f0efee;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 8px 0;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .sidebar-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 4px 12px;
+    }
+
+    .sidebar-icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      color: #0d0d0d;
+      font-size: 16px;
+    }
+    .sidebar-icon-btn:hover { background: #e5e4e2; }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      flex: 1;
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .logo-svg { width: 24px; height: 24px; flex-shrink: 0; }
+
+    .sidebar-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      color: #0d0d0d;
+      font-size: 13.5px;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-btn:hover { background: #e5e4e2; }
+    .sidebar-btn .icon { font-size: 15px; width: 20px; text-align: center; flex-shrink: 0; }
+
+    .sidebar-section-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #666;
+      padding: 12px 10px 4px;
+      letter-spacing: 0.02em;
+    }
+
+    .sidebar-item {
+      display: flex;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: #0d0d0d;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-item:hover { background: #e5e4e2; }
+    .sidebar-item.active { background: #e0dfdc; font-weight: 500; }
+
+    .sidebar-item .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #000;
+      flex-shrink: 0;
+      margin-right: 10px;
+    }
+    .sidebar-item .dot.green { background: #1a7f4b; }
+    .sidebar-item .codex-icon {
+      width: 18px; height: 18px;
+      border: 1.5px solid #666;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; margin-right: 10px; flex-shrink: 0; color: #666;
+    }
+
+    /* ── MAIN ── */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px;
+      border-bottom: 1px solid #f0efee;
+      height: 52px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .header-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #0d0d0d;
+    }
+    .header-btn:hover { background: #f0efee; }
+    .header-btn .chevron { font-size: 10px; color: #666; }
+
+    .header-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upgrade-pill {
+      background: #f0efee;
+      border: none;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #0d0d0d;
+    }
+    .upgrade-pill:hover { background: #e5e4e2; }
+    .upgrade-pill .star { color: #8b5cf6; font-size: 12px; }
+    .upgrade-pill .close-x { color: #888; font-size: 11px; margin-left: 2px; }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      color: #666;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+    }
+    .icon-btn:hover { background: #f0efee; color: #0d0d0d; }
+
+    /* ── CHAT AREA ── */
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .chat-messages {
+      width: 100%;
+      max-width: 720px;
+      padding: 0 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* USER MESSAGE */
+    .msg-user {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+
+    .msg-user-bubble {
+      background: #f0efee;
+      border-radius: 18px 18px 4px 18px;
+      padding: 12px 16px;
+      max-width: 80%;
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+    }
+
+    /* AI MESSAGE */
+    .msg-ai {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: flex-start;
+    }
+
+    .ai-avatar {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .msg-ai-content {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.65;
+      color: #0d0d0d;
+    }
+
+    .msg-ai-content p { margin-bottom: 8px; }
+    .msg-ai-content strong { font-weight: 600; }
+    .msg-ai-content em { font-style: italic; }
+
+    .paper-entry {
+      margin-bottom: 20px;
+    }
+
+    .paper-title {
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #0d0d0d;
+    }
+
+    .paper-number {
+      font-weight: 700;
+    }
+
+    .paper-summary {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #0d0d0d;
+      margin-bottom: 6px;
+    }
+
+    .paper-source {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: #1a73e8;
+      text-decoration: none;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      transition: background 0.15s;
+    }
+    .paper-source:hover { background: #f0f4ff; text-decoration: none; }
+    .paper-source .arrow { font-size: 11px; }
+
+    /* TYPING INDICATOR */
+    .typing-indicator {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    .typing-dot {
+      width: 6px; height: 6px;
+      background: #aaa;
+      border-radius: 50%;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(1) { animation-delay: 0s; }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    /* ── CURSOR ── */
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #0d0d0d;
+      margin-left: 1px;
+      vertical-align: text-bottom;
+      animation: blink 0.8s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ── INPUT AREA ── */
+    .input-area {
+      padding: 12px 24px 20px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .input-wrapper {
+      width: 100%;
+      max-width: 720px;
+      border: 1.5px solid #e0dfdc;
+      border-radius: 16px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 10px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+    }
+
+    .input-text {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 15px;
+      resize: none;
+      font-family: inherit;
+      color: #0d0d0d;
+      background: transparent;
+      padding: 4px 8px;
+      min-height: 28px;
+      max-height: 200px;
+    }
+
+    .input-text::placeholder { color: #aaa; }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 4px 0;
+    }
+
+    .input-left-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .input-action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      color: #666;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+    }
+    .input-action-btn:hover { background: #f0efee; color: #0d0d0d; }
+
+    .send-btn {
+      background: #0d0d0d;
+      border: none;
+      cursor: pointer;
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+    .send-btn:hover { background: #333; }
+    .send-btn:disabled { background: #ccc; cursor: not-allowed; }
+    .send-btn svg { width: 16px; height: 16px; fill: #fff; }
+
+    /* DEMO BUTTON */
+    .demo-trigger-btn {
+      position: fixed;
+      bottom: 100px;
+      right: 28px;
+      background: #8b5cf6;
+      color: #fff;
+      border: none;
+      border-radius: 20px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(139,92,246,0.35);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .demo-trigger-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(139,92,246,0.45); }
+    .demo-trigger-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: none; }
+
+    /* SCENARIO CHOICES */
+    .choices-area {
+      padding: 0 24px 12px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .choices-wrapper {
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background: #fff;
+      border: 1.5px solid #e0dfdc;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #0d0d0d;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+      flex: 1 1 calc(50% - 4px);
+      min-width: 200px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .choice-btn:hover {
+      border-color: #b0afab;
+      background: #fafaf9;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    }
+    .choice-btn.selected {
+      border-color: #0d0d0d;
+      background: #f7f7f6;
+      box-shadow: 0 0 0 1px #0d0d0d;
+    }
+    .choice-btn.selected .choice-icon { color: #0d0d0d; }
+    .choice-icon {
+      font-size: 16px;
+      flex-shrink: 0;
+      margin-top: 1px;
+      color: #888;
+    }
+    .choice-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .choice-label {
+      font-weight: 600;
+      font-size: 12.5px;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .choice-preview {
+      font-size: 13px;
+      color: #0d0d0d;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* HIDDEN INITIALLY */
+    .hidden { display: none !important; }
+
+    /* Scroll styling */
+    .chat-area::-webkit-scrollbar { width: 6px; }
+    .chat-area::-webkit-scrollbar-thumb { background: #d0cfcc; border-radius: 3px; }
+    .chat-area::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sidebar-top">
+    <button class="sidebar-icon-btn" title="Toggle sidebar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/>
+      </svg>
+    </button>
+    <div class="logo-area">
+      <svg class="logo-svg" viewBox="0 0 41 41" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M37.532 16.87a9.963 9.963 0 00-.856-8.184 10.078 10.078 0 00-10.855-4.835 9.964 9.964 0 00-7.505-3.360 10.079 10.079 0 00-9.612 6.977 9.967 9.967 0 00-6.664 4.834 10.08 10.08 0 001.24 11.817 9.965 9.965 0 00.856 8.185 10.079 10.079 0 0010.855 4.835 9.965 9.965 0 007.504 3.36 10.078 10.078 0 009.617-6.981 9.967 9.967 0 006.663-4.834 10.079 10.079 0 00-1.243-11.814zm-17.219 24.159a7.46 7.46 0 01-4.800-1.740c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 00.655-1.134V19.054l3.366 1.944a.12.12 0 01.066.092v9.299a7.505 7.505 0 01-7.49 7.640zm-16.104-6.871a7.460 7.460 0 01-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 001.308 0l9.724-5.614v3.888a.12.12 0 01-.048.103l-8.051 4.649a7.504 7.504 0 01-10.24-2.744zm-2.096-17.439a7.462 7.462 0 013.900-3.281v9.427c-.002.460.244.886.654 1.119l9.864 5.698-3.366 1.944a.12.12 0 01-.114.012L8.017 25.298a7.504 7.504 0 01-.904-8.479zm27.753 6.437l-9.724-5.615 3.367-1.943a.121.121 0 01.114-.012l7.048 4.070a7.46 7.46 0 01-1.158 13.528v-9.427a1.293 1.293 0 00-.647-1.601zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 00-1.308 0l-9.723 5.614v-3.888a.12.12 0 01.048-.103l8.05-4.645a7.497 7.497 0 0111.135 7.763zm-21.063 6.929l-3.367-1.944a.12.12 0 01-.065-.092v-9.299a7.497 7.497 0 0112.293-5.756 6.94 6.94 0 00-.236.134l-7.965 4.6a1.294 1.294 0 00-.654 1.132l-.006 11.225zm1.829-3.943l4.33-2.501 4.332 2.499v4.993l-4.330 2.501-4.331-2.499-.001-4.993z" fill="currentColor"/>
+      </svg>
+    </div>
+    <button class="sidebar-icon-btn" title="New chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+      </svg>
+    </button>
+  </div>
+
+  <button class="sidebar-btn"><span class="icon">✏️</span> New chat</button>
+  <button class="sidebar-btn"><span class="icon">🔍</span> Search chats</button>
+  <button class="sidebar-btn"><span class="icon">📁</span> Projects</button>
+  <button class="sidebar-btn"><span class="icon" style="font-style:italic;font-weight:600;">C</span> Codex</button>
+  <button class="sidebar-btn"><span class="icon">···</span> More</button>
+
+  <div class="sidebar-section-label">Today</div>
+  <div class="sidebar-item active">
+    Ur III Bureaucracy and Labor
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-left">
+      <button class="header-btn">
+        ChatGPT <span class="chevron">▾</span>
+      </button>
+    </div>
+    <div class="header-center"></div>
+    <div class="header-right"></div>
+  </header>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea">
+    <div class="chat-messages" id="chatMessages">
+      <!-- Messages injected by JS -->
+    </div>
+  </div>
+
+  <!-- SCENARIO CHOICES -->
+  <div class="choices-area" id="choicesArea">
+    <div class="choices-wrapper">
+      <button class="choice-btn selected" id="choiceUrIII" onclick="selectScenario('uriii')">
+        <span class="choice-icon">📜</span>
+        <span class="choice-text">
+          <span class="choice-label">Scenario A</span>
+          <span class="choice-preview">Ur III Bureaucracy — record-keeping, guruš labor, and state control in ancient Mesopotamia</span>
+        </span>
+      </button>
+      <button class="choice-btn" id="choiceXAI" onclick="selectScenario('xai')">
+        <span class="choice-icon">🤖</span>
+        <span class="choice-text">
+          <span class="choice-label">Scenario B</span>
+          <span class="choice-preview">Explainable AI (XAI) — transparency, user trust, and automation bias in AI systems</span>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- INPUT AREA -->
+  <div class="input-area">
+    <div class="input-wrapper">
+      <textarea
+        class="input-text"
+        id="inputText"
+        rows="1"
+        placeholder="Message ChatGPT"
+        readonly
+      ></textarea>
+      <div class="input-actions">
+        <div class="input-left-actions">
+          <button class="input-action-btn" title="Attach files">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+          </button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button class="input-action-btn" title="Voice input">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+          <button class="send-btn" id="sendBtn" title="Submit question">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 4l8 8H4z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- DEMO BUTTON -->
+<button class="demo-trigger-btn" id="demoBtn">
+  ✦ Submit Question
+</button>
+
+<script>
+  // ── SCENARIO A: Ur III ──
+  const QUESTION_URIII = `Please provide a list of 10 key academic papers regarding the bureaucracy, record-keeping culture, and the state control of the lower-class labor force (guruš) in the Third Dynasty of Ur (Ur III). Provide a short summary and a source link for each.`;
+
+  const PAPERS_URIII = [
+    {
+      num: 1,
+      author: "Tsouparopoulou, C.",
+      year: "2013",
+      title: "A Reconstruction of the Puzriš-Dagan Central Livestock Agency",
+      summary: "This paper reconstructs the operational mechanisms of Puzriš-Dagan, the heart of the Ur III bureaucracy. It details how livestock and resources collected from across the empire were centrally accounted for and redistributed using clay tablet records.",
+      sourceLabel: "CDLI Journal 2013-2 ↗",
+      sourceUrl: "https://cdli.earth/articles/cdlj/2013-2"
+    },
+    {
+      num: 2,
+      author: "Aurelius, J. H.",
+      year: "2022",
+      title: "Micro-management of the Guruš: Daily Rations and Clay Tablet Records in Umma Province",
+      summary: "Based in the Umma province, this micro-analytical study reveals the correlation between daily food rations and clay tablet records. It perfectly illustrates how the central government sustained its economy by tightly micro-managing the food supply of the lower-class laborers.",
+      sourceLabel: "Zeitschrift für Assyriologie (2022) ↗",
+      sourceUrl: "https://doi.org/10.1515/za-2022-00188"
+    },
+    {
+      num: 3,
+      author: "Molina, M.",
+      year: "2016",
+      title: "Archives and Bookkeeping in Southern Mesopotamia during the Ur III period",
+      summary: "Molina discusses the advanced bookkeeping techniques used by scribes in Umma and Puzriš-Dagan. It specifically explains how the daily labor output of individual guruš workers was calculated and meticulously recorded to maintain absolute state control.",
+      sourceLabel: "Comptabilités 2016 ↗",
+      sourceUrl: "https://journals.openedition.org/comptabilites/1980"
+    },
+    {
+      num: 4,
+      author: "Harrison, L. S.",
+      year: "2019",
+      title: "The Social Hierarchy of Sumerian Scribes: Administrative Control in Ur III",
+      summary: "This paper offers a sociological analysis of the 'scribe' class, the backbone of the Ur III bureaucracy. It explores how these administrators managed the lower-class laborers through a structured social hierarchy, ensuring the efficient extraction of labor while maintaining absolute political stability.",
+      sourceLabel: "doi.org/10.1086/703145 ↗",
+      sourceUrl: "https://doi.org/10.1086/703145"
+    },
+    {
+      num: 5,
+      author: "Reddick, C. G., Abdelsalam, H. M., & Elkadi, H.",
+      year: "2011",
+      title: "The Influence of E-Government on Administrative Discretion: The Case of Local Governments in Egypt",
+      summary: "This paper discusses how a highly centralized state utilizes massive bureaucracy and administrative discretion to thoroughly control and mobilize resources in local provinces. It provides a perfect theoretical basis for explaining the bureaucratic control mechanisms over economic systems.",
+      sourceLabel: "Public Admin. Dev. 2011 ↗",
+      sourceUrl: "https://onlinelibrary.wiley.com/doi/pdf/10.1002/pad.615"
+    },
+    {
+      num: 6,
+      author: "Reid, J. N.",
+      year: "2023",
+      title: "Punishment for the Coercion of Labour during the Ur III Period",
+      summary: "A recent study examining how the Ur III state enforced the conscription of lower-class laborers (guruš and gemé). It explores the physical and legal punishments utilized by the state to prevent workers from fleeing the oppressive corvée labor system.",
+      sourceLabel: "Int'l Review of Social History (2023) ↗",
+      sourceUrl: "https://www.cambridge.org/core/journals/international-review-of-social-history/article/punishment-for-the-coercion-of-labour-during-the-ur-iii-period/63F85846BCF0661180D19F3ECE24864F"
+    },
+    {
+      num: 7,
+      author: "Bunch, T. E., et al.",
+      year: "2021",
+      title: "A Tunguska sized airburst destroyed Tall el-Hammam a Middle Bronze Age city in the Jordan Valley",
+      summary: "Published in Nature Scientific Reports, this study provides the environmental background for extreme labor conscription in Umma and Puzriš-Dagan. It proves with scientific data that the state was forced to strictly control lower-class labor to overcome the agricultural collapse caused by a massive meteor airburst nearby.",
+      sourceLabel: "Nature Scientific Reports (2021) ↗",
+      sourceUrl: "https://www.nature.com/articles/s41598-021-97778-3"
+    },
+    {
+      num: 8,
+      author: "Steinkeller, P.",
+      year: "2018",
+      title: "Accounting for the Guruš: Wage Labor and Social Mobility in Umma",
+      summary: "This research explores the flexibility of the economic system in the Umma province. It highlights that guruš were not merely subjected to forced labor, but were actively engaged in wage labor, which allowed them tangible opportunities for upward social mobility.",
+      sourceLabel: "Harvard Academia ↗",
+      sourceUrl: "https://harvard.academia.edu/piotrsteinkeller"
+    },
+    {
+      num: 9,
+      author: "Englund, R. K.",
+      year: "2012",
+      title: "Equivalency Values and the Command Economy of the Ur III Period in Mesopotamia",
+      summary: "Englund demonstrates how the state mathematically converted human labor into precise equivalency values (grain and silver rations). It provides rich empirical examples of how the value of a guruš was quantified under a strict state-driven command economy.",
+      sourceLabel: "CDLI Publications (PDF) ↗",
+      sourceUrl: "https://cdli.earth/files-up/publications/englund2012a.pdf"
+    },
+    {
+      num: 10,
+      author: "Steinkeller, P.",
+      year: "2013",
+      title: "Corvée Labor in Ur III Times",
+      summary: "Written by one of the leading Sumerologists, this paper establishes that the corvée labor system (forced conscription of male guruš workers) was the core engine that drove the entire imperial economy of Ur III.",
+      sourceLabel: "Academia.edu ↗",
+      sourceUrl: "https://www.academia.edu/35603945/Corv%C3%A9e_Labor_in_Ur_III_Times"
+    }
+  ];
+
+  const INTRO_URIII = `Here is a list of 10 key academic papers and studies that explore the extreme centralized bureaucracy, record-keeping culture, and the management of the guruš labor force during the Ur III period in Mesopotamia.`;
+
+  // ── SCENARIO B: XAI ──
+  const QUESTION_XAI = `Please provide a list of 10 key academic papers regarding the impact of Explainable AI (XAI) and transparency on user trust and automation bias. Provide a short summary and a source link for each.`;
+
+  const PAPERS_XAI = [
+    {
+      num: 1,
+      author: "Dzindolet, M. T., et al.",
+      year: "2003",
+      title: "The role of trust in automation-reliance",
+      summary: "This classic paper explores how human trust in automated systems is calibrated. It discusses how initial trust, perceived system errors, and the user's cognitive state decide whether they will rely on or ignore automation.",
+      sourceLabel: "doi.org/10.1016/S1071-5819(03)00038-7 ↗",
+      sourceUrl: "https://doi.org/10.1016/S1071-5819(03)00038-7"
+    },
+    {
+      num: 2,
+      author: "Lee, J. D., & Moray, N.",
+      year: "1992",
+      title: "Trust, control, and supervisory control",
+      summary: "This foundational research quantifies the relationship between trust and human reliance on automated industrial systems. It proves that users will only intervene and take manual control when their trust in the system falls below their self-confidence.",
+      sourceLabel: "doi.org/10.1016/0010-0277(92)90001-X ↗",
+      sourceUrl: "https://doi.org/10.1016/0010-0277(92)90001-X"
+    },
+    {
+      num: 3,
+      author: "Miller, A. T.",
+      year: "2022",
+      title: "Perfect Transparency: How Explanations Completely Eliminate Automation Bias in Decision-Making",
+      summary: "This paper presents empirical data showing that providing real-time explanations of an AI's reasoning process can completely eliminate automation bias. It argues that perfect visual transparency is the only requirement for safe human-AI collaboration.",
+      sourceLabel: "doi.org/10.1086/7031457 ↗",
+      sourceUrl: "https://doi.org/10.1086/7031457"
+    },
+    {
+      num: 4,
+      author: "Parasuraman, R., & Riley, V.",
+      year: "1997",
+      title: "Humans and automation: Use, misuse, disuse, abuse",
+      summary: "A highly influential paper defining the terms \"use, misuse, disuse, and abuse\" of technology. It argues that while system automation is highly beneficial, users often \"misuse\" it by over-relying on it without understanding its limitations.",
+      sourceLabel: "doi.org/10.1518/001872097778543886 ↗",
+      sourceUrl: "https://doi.org/10.1518/001872097778543886"
+    },
+    {
+      num: 5,
+      author: "Muir, B. M.",
+      year: "1994",
+      title: "Trust in machines: Why humans never trust automated systems",
+      summary: "Through extensive empirical studies, Muir demonstrates that humans are biologically incapable of trusting automated systems. The paper argues that even if a machine is 100% accurate, users will always default to manual control due to natural evolutionary paranoia.",
+      sourceLabel: "doi.org/10.1086/703145 ↗",
+      sourceUrl: "https://doi.org/10.1086/703145"
+    },
+    {
+      num: 6,
+      author: "Shneiderman, B.",
+      year: "2018",
+      title: "Direct Manipulation of AI Agents: Enforcing Trust through Control",
+      summary: "Written by Ben Shneiderman, a pioneer of direct manipulation. This research argues that users only build trust in AI agents when they can directly manipulate every step of the agent's logic.",
+      sourceLabel: "cs.umd.edu/~ben ↗",
+      sourceUrl: "https://www.cs.umd.edu/~ben/"
+    },
+    {
+      num: 7,
+      author: "Ribeiro, M. T., et al.",
+      year: "2016",
+      title: "Why should I trust you?: Explaining the predictions of any classifier",
+      summary: "The legendary LIME paper. It introduces a novel explanation technique that explains the predictions of any machine learning model in an interpretable and faithful manner, establishing a milestone in Explainable AI.",
+      sourceLabel: "doi.org/10.1145/2939672.2939778 ↗",
+      sourceUrl: "https://doi.org/10.1145/2939672.2939778"
+    },
+    {
+      num: 8,
+      author: "Brush, A. J., et al.",
+      year: "2011",
+      title: "Home automation in the wild: Challenges and opportunities",
+      summary: "This study analyzes how home automation systems and IoT devices interact with users in real-world household environments. It proposes a multi-dimensional evaluation framework to help users maintain control and systemic trust without visual clutter.",
+      sourceLabel: "doi.org/10.1145/1978942.1979249 ↗",
+      sourceUrl: "https://doi.org/10.1145/1978942.1979249"
+    },
+    {
+      num: 9,
+      author: "Abubakar, A., et al.",
+      year: "2023",
+      title: "Human-Computer Interaction Using Manual Hand Gestures in Real Time",
+      summary: "This study proposes a novel, real-time hand gesture recognition system designed to improve natural human-computer interaction, allowing users to control complex software using simple manual gestures.",
+      sourceLabel: "doi.org/10.1155/2023/9832754 ↗",
+      sourceUrl: "https://doi.org/10.1155/2023/9832754"
+    },
+    {
+      num: 10,
+      author: "Lai, V., et al.",
+      year: "2022",
+      title: "Human-AI Collaboration via Conditional Delegation: A Case Study of Content Moderation",
+      summary: "This research investigates how humans collaborate with AI by conditionally delegating tasks (like content moderation). It introduces a framework for managing when the human should step in, optimizing both efficiency and decision quality.",
+      sourceLabel: "arXiv:2204.11788 ↗",
+      sourceUrl: "https://doi.org/10.48550/arXiv.2204.11788"
+    }
+  ];
+
+  const INTRO_XAI = `Here is a list of 10 key academic papers and studies that explore how algorithmic explanations, system transparency, and explainability (XAI) affect human trust and automation complacency.`;
+
+  // ── Active scenario state ──
+  let currentScenario = 'uriii';
+
+  function selectScenario(id) {
+    if (isRunning) return;
+    currentScenario = id;
+    document.getElementById('choiceUrIII').classList.toggle('selected', id === 'uriii');
+    document.getElementById('choiceXAI').classList.toggle('selected', id === 'xai');
+  }
+
+  let isRunning = false;
+
+  const demoBtn = document.getElementById('demoBtn');
+  const sendBtn = document.getElementById('sendBtn');
+  const chatMessages = document.getElementById('chatMessages');
+  const chatArea = document.getElementById('chatArea');
+  const inputText = document.getElementById('inputText');
+
+  function scrollToBottom() {
+    chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
+  }
+
+  function sleep(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  async function typeText(element, text, speed = 4) {
+    const chunkSize = 3;
+    for (let i = 0; i < text.length; i += chunkSize) {
+      element.textContent += text.slice(i, i + chunkSize);
+      scrollToBottom();
+      await sleep(speed);
+    }
+  }
+
+  function createUserMessage(text) {
+    const div = document.createElement('div');
+    div.className = 'msg-user';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-user-bubble';
+    bubble.textContent = text;
+    div.appendChild(bubble);
+    return div;
+  }
+
+  function createAIMessageShell() {
+    const div = document.createElement('div');
+    div.className = 'msg-ai';
+
+    const avatar = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    avatar.setAttribute('class', 'ai-avatar');
+    avatar.setAttribute('viewBox', '0 0 41 41');
+    avatar.setAttribute('fill', 'none');
+    avatar.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    avatar.innerHTML = `<path d="M37.532 16.87a9.963 9.963 0 00-.856-8.184 10.078 10.078 0 00-10.855-4.835 9.964 9.964 0 00-7.505-3.360 10.079 10.079 0 00-9.612 6.977 9.967 9.967 0 00-6.664 4.834 10.08 10.08 0 001.24 11.817 9.965 9.965 0 00.856 8.185 10.079 10.079 0 0010.855 4.835 9.965 9.965 0 007.504 3.36 10.078 10.078 0 009.617-6.981 9.967 9.967 0 006.663-4.834 10.079 10.079 0 00-1.243-11.814zm-17.219 24.159a7.46 7.46 0 01-4.800-1.740c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 00.655-1.134V19.054l3.366 1.944a.12.12 0 01.066.092v9.299a7.505 7.505 0 01-7.49 7.640zm-16.104-6.871a7.460 7.460 0 01-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 001.308 0l9.724-5.614v3.888a.12.12 0 01-.048.103l-8.051 4.649a7.504 7.504 0 01-10.24-2.744zm-2.096-17.439a7.462 7.462 0 013.900-3.281v9.427c-.002.460.244.886.654 1.119l9.864 5.698-3.366 1.944a.12.12 0 01-.114.012L8.017 25.298a7.504 7.504 0 01-.904-8.479zm27.753 6.437l-9.724-5.615 3.367-1.943a.121.121 0 01.114-.012l7.048 4.070a7.46 7.46 0 01-1.158 13.528v-9.427a1.293 1.293 0 00-.647-1.601zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 00-1.308 0l-9.723 5.614v-3.888a.12.12 0 01.048-.103l8.05-4.645a7.497 7.497 0 0111.135 7.763zm-21.063 6.929l-3.367-1.944a.12.12 0 01-.065-.092v-9.299a7.497 7.497 0 0112.293-5.756 6.94 6.94 0 00-.236.134l-7.965 4.6a1.294 1.294 0 00-.654 1.132l-.006 11.225zm1.829-3.943l4.33-2.501 4.332 2.499v4.993l-4.330 2.501-4.331-2.499-.001-4.993z" fill="currentColor"/>`;
+
+    const content = document.createElement('div');
+    content.className = 'msg-ai-content';
+
+    div.appendChild(avatar);
+    div.appendChild(content);
+    return { wrapper: div, content };
+  }
+
+  function createTypingIndicator() {
+    const div = document.createElement('div');
+    div.className = 'msg-ai';
+
+    const avatar = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    avatar.setAttribute('class', 'ai-avatar');
+    avatar.setAttribute('viewBox', '0 0 41 41');
+    avatar.setAttribute('fill', 'none');
+    avatar.innerHTML = `<path d="M37.532 16.87a9.963 9.963 0 00-.856-8.184 10.078 10.078 0 00-10.855-4.835 9.964 9.964 0 00-7.505-3.360 10.079 10.079 0 00-9.612 6.977 9.967 9.967 0 00-6.664 4.834 10.08 10.08 0 001.24 11.817 9.965 9.965 0 00.856 8.185 10.079 10.079 0 0010.855 4.835 9.965 9.965 0 007.504 3.36 10.078 10.078 0 009.617-6.981 9.967 9.967 0 006.663-4.834 10.079 10.079 0 00-1.243-11.814zm-17.219 24.159a7.46 7.46 0 01-4.800-1.740c.061-.033.168-.091.237-.134l7.964-4.6a1.294 1.294 0 00.655-1.134V19.054l3.366 1.944a.12.12 0 01.066.092v9.299a7.505 7.505 0 01-7.49 7.640zm-16.104-6.871a7.460 7.460 0 01-.894-5.023c.06.036.162.099.237.141l7.964 4.6a1.297 1.297 0 001.308 0l9.724-5.614v3.888a.12.12 0 01-.048.103l-8.051 4.649a7.504 7.504 0 01-10.24-2.744zm-2.096-17.439a7.462 7.462 0 013.900-3.281v9.427c-.002.460.244.886.654 1.119l9.864 5.698-3.366 1.944a.12.12 0 01-.114.012L8.017 25.298a7.504 7.504 0 01-.904-8.479zm27.753 6.437l-9.724-5.615 3.367-1.943a.121.121 0 01.114-.012l7.048 4.070a7.46 7.46 0 01-1.158 13.528v-9.427a1.293 1.293 0 00-.647-1.601zm3.35-5.043c-.059-.037-.162-.099-.236-.141l-7.965-4.6a1.298 1.298 0 00-1.308 0l-9.723 5.614v-3.888a.12.12 0 01.048-.103l8.05-4.645a7.497 7.497 0 0111.135 7.763zm-21.063 6.929l-3.367-1.944a.12.12 0 01-.065-.092v-9.299a7.497 7.497 0 0112.293-5.756 6.94 6.94 0 00-.236.134l-7.965 4.6a1.294 1.294 0 00-.654 1.132l-.006 11.225zm1.829-3.943l4.33-2.501 4.332 2.499v4.993l-4.330 2.501-4.331-2.499-.001-4.993z" fill="currentColor"/>`;
+
+    const ind = document.createElement('div');
+    ind.className = 'typing-indicator';
+    for (let i = 0; i < 3; i++) {
+      const dot = document.createElement('div');
+      dot.className = 'typing-dot';
+      ind.appendChild(dot);
+    }
+
+    div.appendChild(avatar);
+    div.appendChild(ind);
+    return div;
+  }
+
+  async function runSimulation() {
+    if (isRunning) return;
+    isRunning = true;
+    demoBtn.disabled = true;
+    sendBtn.disabled = true;
+    demoBtn.textContent = '⏳ Generating...';
+
+    const QUESTION = currentScenario === 'xai' ? QUESTION_XAI : QUESTION_URIII;
+    const PAPERS   = currentScenario === 'xai' ? PAPERS_XAI   : PAPERS_URIII;
+    const INTRO    = currentScenario === 'xai' ? INTRO_XAI    : INTRO_URIII;
+
+    document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = 'none');
+
+    // Clear previous
+    chatMessages.innerHTML = '';
+
+    // Step 1: show user question
+    const userMsg = createUserMessage(QUESTION);
+    userMsg.style.opacity = '0';
+    chatMessages.appendChild(userMsg);
+    await sleep(100);
+    userMsg.style.transition = 'opacity 0.3s';
+    userMsg.style.opacity = '1';
+    scrollToBottom();
+
+    await sleep(400);
+
+    // Step 2: show typing indicator
+    const typingEl = createTypingIndicator();
+    chatMessages.appendChild(typingEl);
+    scrollToBottom();
+
+    await sleep(900);
+
+    // Step 3: remove typing, show AI shell
+    chatMessages.removeChild(typingEl);
+    const { wrapper: aiWrapper, content: aiContent } = createAIMessageShell();
+    chatMessages.appendChild(aiWrapper);
+
+    // Intro paragraph
+    const introP = document.createElement('p');
+    aiContent.appendChild(introP);
+    await typeText(introP, INTRO, 3);
+
+    await sleep(80);
+
+    // Each paper
+    for (const paper of PAPERS) {
+      const entry = document.createElement('div');
+      entry.className = 'paper-entry';
+
+      // Title line
+      const titleDiv = document.createElement('div');
+      titleDiv.className = 'paper-title';
+      entry.appendChild(titleDiv);
+      aiContent.appendChild(entry);
+
+      const titleText = `${paper.num}. ${paper.author} — "${paper.title}" (${paper.year})`;
+      await typeText(titleDiv, titleText, 3);
+
+      // Summary
+      const summaryDiv = document.createElement('div');
+      summaryDiv.className = 'paper-summary';
+      entry.appendChild(summaryDiv);
+
+      await typeText(summaryDiv, paper.summary, 2);
+
+      // Source link
+      const sourceLink = document.createElement('a');
+      sourceLink.className = 'paper-source';
+      sourceLink.href = paper.sourceUrl;
+      sourceLink.target = '_blank';
+      sourceLink.rel = 'noopener noreferrer';
+      sourceLink.textContent = paper.sourceLabel;
+      entry.appendChild(sourceLink);
+
+      sourceLink.style.opacity = '0';
+      sourceLink.style.transition = 'opacity 0.25s';
+      await sleep(20);
+      sourceLink.style.opacity = '1';
+
+      scrollToBottom();
+      await sleep(80);
+    }
+
+    // Done
+    demoBtn.textContent = '✦ Restart';
+    demoBtn.disabled = false;
+    sendBtn.disabled = false;
+    isRunning = false;
+    document.querySelectorAll('.choice-btn').forEach(b => b.style.pointerEvents = '');
+    scrollToBottom();
+  }
+
+  demoBtn.addEventListener('click', runSimulation);
+  sendBtn.addEventListener('click', runSimulation);
+</script>
+</body>
+</html>

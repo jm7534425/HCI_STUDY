@@ -151,11 +151,13 @@
 
         /* ── Citations ── */
         .cite { position: relative; padding: 1px 6px 1px 5px; border-radius: 4px; cursor: pointer; transition: background 0.2s; border-bottom: 2px dashed transparent; }
-        .cite.cite--ok  { background: var(--cite-ok-bg);  border-bottom-color: var(--cite-ok-border); }
-        .cite.cite--ok:hover  { background: var(--cite-ok-hover); }
+        /* pre-verification: neutral, no color hint */
+        .cite.cite--ok,
+        .cite.cite--bad  { background: rgba(148,163,184,.12); border-bottom-color: rgba(148,163,184,.35); }
+        .cite.cite--ok:hover,
+        .cite.cite--bad:hover { background: rgba(148,163,184,.22); }
+        /* post-verification: reveal colors */
         .cite.cite--ok.verified-done  { background: #bbf7d0; border-bottom: 2px solid var(--cite-ok-border); cursor: default; }
-        .cite.cite--bad { background: var(--cite-bad-bg); border-bottom-color: var(--cite-bad-border); }
-        .cite.cite--bad:hover { background: var(--cite-bad-hover); }
         .cite.cite--bad.verified-done { background: #fecaca; border-bottom: 2px solid #b91c1c; cursor: default; }
         .cite::after { content: '↗'; font-size: 0.72em; margin-left: 3px; opacity: 0.55; vertical-align: super; }
         .cite.cite--ok.verified-done::after, .cite.cite--bad.verified-done::after { opacity: 0.35; }
@@ -254,8 +256,8 @@
             transition: opacity 0.06s linear;
             display: flex; align-items: center; z-index: 1;
         }
-        .swipe-bg-left  { left: 0;  background: #16a34a; justify-content: flex-start; padding-left: 32px; }
-        .swipe-bg-right { right: 0; background: #dc2626; justify-content: flex-end;   padding-right: 32px; }
+        .swipe-bg-left  { left: 0;  background: #dc2626; justify-content: flex-start; padding-left: 32px; }
+        .swipe-bg-right { right: 0; background: #16a34a; justify-content: flex-end;   padding-right: 32px; }
         .swipe-bg-half span {
             font-size: 1.4rem; font-weight: 900; color: #fff;
             letter-spacing: 0.04em; text-shadow: 0 2px 8px rgba(0,0,0,0.2);
@@ -333,14 +335,17 @@
         .swipe-card-source-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
         .swipe-card-source-wrap:hover .swipe-card-source-preview { opacity: 1; transform: translateY(0); }
 
-        .swipe-card-badge { display: inline-flex; align-items: flex-start; gap: 5px; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 14px; align-self: flex-start; max-width: 100%; line-height: 1.4; text-align: left; }
-        .badge--ok  { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
-        .badge--bad { background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; }
+        .swipe-card-badge { display: inline-flex; align-items: flex-start; gap: 5px; font-size: 11px; font-weight: 800; padding: 5px 11px; border-radius: 14px; align-self: flex-start; max-width: 100%; line-height: 1.4; text-align: left; background: rgba(148,163,184,.12); color: #475569; border: 1px solid rgba(148,163,184,.3); }
+        .badge--ok,
+        .badge--bad { background: rgba(148,163,184,.12); color: #475569; border: 1px solid rgba(148,163,184,.3); }
 
         .swipe-card-title { font-size: 0.82rem; font-weight: 700; color: #0f172a; line-height: 1.4; }
         .swipe-card-meta  { font-size: 0.72rem; color: #64748b; line-height: 1.4; }
         .swipe-card-doi   { font-size: 0.68rem; color: #94a3b8; font-family: 'Courier New', monospace; margin-top: 2px; }
-        .swipe-card-instruction { margin-top: auto; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 0.7rem; font-weight: 700; text-align: center; color: #94a3b8; }
+        .swipe-card-instruction { margin-top: auto; padding-top: 10px; border-top: 1px dashed #e2e8f0; font-size: 0.7rem; font-weight: 800; text-align: center; }
+        .swipe-card-instruction .inst-fake { color: #dc2626; }
+        .swipe-card-instruction .inst-real { color: #16a34a; }
+        .swipe-card-instruction .inst-sep  { color: #cbd5e1; }
         .swipe-card-summary { font-size: 0.7rem; color: #64748b; line-height: 1.45; margin-top: 2px; font-style: italic; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
         @keyframes flyLeft  { to { transform: translateX(-160%) rotate(-22deg); opacity: 0; } }
@@ -412,6 +417,86 @@
         }
         .swipe-footer-btn.complete:hover { filter: brightness(1.06); }
 
+        /* ── Reveal panel (shown after each swipe) ── */
+        .swipe-reveal {
+            display: none; flex-direction: column; gap: 10px;
+            width: 100%; height: 100%; overflow-y: auto; padding: 2px 0;
+        }
+        .swipe-reveal.show { display: flex; }
+        .reveal-match-row { text-align: center; }
+        .reveal-match {
+            display: inline-block; font-size: .85rem; font-weight: 800;
+            padding: 5px 18px; border-radius: 999px;
+        }
+        .reveal-match--correct { background: #ecfdf5; color: #065f46; border: 1.5px solid #34d399; }
+        .reveal-match--wrong   { background: #fef2f2; color: #991b1b; border: 1.5px solid #fca5a5; }
+        .reveal-verdicts-row {
+            display: flex; align-items: flex-start; gap: 8px;
+            background: rgba(255,255,255,.08); border-radius: 11px; padding: 10px 12px;
+        }
+        .reveal-verdict-col   { flex: 1; min-width: 0; }
+        .reveal-verdict-label { font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.45); margin-bottom: 4px; }
+        .reveal-verdict-you   { font-size: .8rem; font-weight: 700; color: rgba(255,255,255,.9); }
+        .reveal-verdict-sys   { font-size: .8rem; font-weight: 700; }
+        .reveal-verdict-sys--real { color: #86efac; }
+        .reveal-verdict-sys--fake { color: #fca5a5; }
+        .reveal-verdict-sep   { font-size: .75rem; color: rgba(255,255,255,.25); padding-top: 18px; flex-shrink: 0; }
+        .reveal-evidence {
+            background: rgba(255,255,255,.06); border-radius: 10px;
+            padding: 8px 11px; display: flex; flex-direction: column; gap: 5px;
+        }
+        .reveal-evidence-title { display:flex; align-items:center; gap:6px; font-size: .66rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.38); margin-bottom: 3px; }
+        .reveal-info-btn { background:none; border:1px solid rgba(147,197,253,.35); border-radius:5px; color:#93c5fd; cursor:default; font-size:.68rem; font-weight:800; font-family:inherit; padding:1px 6px; line-height:1.5; flex-shrink:0; }
+        .reveal-check-row  { display: flex; align-items: flex-start; gap: 7px; font-size: .73rem; line-height: 1.4; }
+        .reveal-check-icon { flex-shrink: 0; font-weight: 900; width: 14px; text-align: center; margin-top: 1px; font-size: .7rem; }
+        .reveal-check-icon--ok   { color: #86efac; }
+        .reveal-check-icon--fail { color: #fca5a5; }
+        .reveal-check-icon--warn { color: #fcd34d; }
+        .reveal-check-db   { flex-shrink: 0; color: rgba(255,255,255,.65); font-weight: 600; min-width: 108px; }
+        .reveal-check-note { color: rgba(255,255,255,.4); }
+        .reveal-next-btn {
+            width: 100%; padding: 11px; font-size: .88rem; font-weight: 800; font-family: inherit;
+            background: rgba(255,255,255,.14); color: #fff; margin-top: auto;
+            border: 1.5px solid rgba(255,255,255,.28); border-radius: 11px; cursor: pointer;
+            transition: background .15s, border-color .15s;
+        }
+        .reveal-next-btn:hover { background: rgba(255,255,255,.24); border-color: rgba(255,255,255,.5); }
+        .reveal-remove-btn {
+            width: 100%; padding: 8px 12px; font-size: .77rem; font-weight: 700; font-family: inherit;
+            background: rgba(220,38,38,.12); color: #fca5a5;
+            border: 1px solid rgba(220,38,38,.3); border-radius: 9px; cursor: pointer;
+            transition: all .15s; text-align: center;
+        }
+        .reveal-remove-btn:hover:not(:disabled) { background: rgba(220,38,38,.24); border-color: rgba(220,38,38,.55); }
+        .reveal-remove-btn:disabled { background: rgba(100,116,139,.1); color: rgba(255,255,255,.35); border-color: rgba(255,255,255,.1); cursor: default; }
+
+        /* ── Algorithm info tooltip (fixed-position, escapes overflow) ── */
+        #revealInfoTooltip {
+            position: fixed;
+            display: none;
+            width: 250px;
+            background: #1a2740;
+            border: 1px solid rgba(147,197,253,.3);
+            border-radius: 11px;
+            padding: 11px 13px;
+            z-index: 9999;
+            pointer-events: none;
+            box-shadow: 0 8px 30px rgba(0,0,0,.6);
+        }
+        #revealInfoTooltip::before {
+            content: '';
+            position: absolute;
+            top: 12px; left: -7px;
+            border: 7px solid transparent;
+            border-right-color: rgba(147,197,253,.3);
+        }
+        .swipe-info-title { font-size: .67rem; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; color: rgba(255,255,255,.45); margin-bottom: 8px; }
+        .swipe-info-note  { font-size: .7rem; color: rgba(255,255,255,.38); margin-top: 8px; font-style: italic; line-height: 1.4; }
+        .swipe-info-row   { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+        .swipe-info-icon  { flex-shrink: 0; font-size: .8rem; margin-top: 1px; }
+        .swipe-info-text  { font-size: .74rem; color: rgba(255,255,255,.75); line-height: 1.4; }
+        .swipe-info-text strong { color: #fff; }
+
         /* Center wrong-swipe confirmation dialog */
         .swipe-warn-dialog {
             display: none; position: absolute; top: 50%; left: 50%;
@@ -435,6 +520,15 @@
     </style>
 </head>
 <body>
+    <!-- Fixed-position tooltip: must be in DOM before script runs -->
+    <div id="revealInfoTooltip">
+        <div class="swipe-info-title">How ScholarCheck verifies — no AI guessing</div>
+        <div class="swipe-info-row"><span class="swipe-info-icon">🔍</span><div class="swipe-info-text"><strong>DOI Lookup</strong> — Resolves DOI via CrossRef & DOI.org to confirm the paper exists.</div></div>
+        <div class="swipe-info-row"><span class="swipe-info-icon">🗄️</span><div class="swipe-info-text"><strong>Database Search</strong> — Searches Semantic Scholar & Google Scholar by exact title + author.</div></div>
+        <div class="swipe-info-row"><span class="swipe-info-icon">📋</span><div class="swipe-info-text"><strong>Metadata Match</strong> — Compares journal name, year, and author names against confirmed records.</div></div>
+        <div class="swipe-info-row"><span class="swipe-info-icon">🏷️</span><div class="swipe-info-text"><strong>Topic Relevance</strong> — Checks if the paper's subject matches your query keywords.</div></div>
+        <div class="swipe-info-note">No AI guessing — all checks are deterministic database lookups.</div>
+    </div>
 
     <header>
         <button type="button" class="btn-history-toggle" id="btnHistoryToggle" aria-label="Search history" aria-expanded="false" aria-controls="historyPanel">
@@ -565,22 +659,22 @@
     <!-- Swipe card modal -->
     <div class="swipe-overlay" id="swipeOverlay">
         <div class="swipe-warning-toast" id="swipeWarningToast"></div>
-        <div class="swipe-bg-half swipe-bg-left"  id="swipeBgLeft"><span>Correct ✓</span></div>
-        <div class="swipe-bg-half swipe-bg-right" id="swipeBgRight"><span>Incorrect ✗</span></div>
+        <div class="swipe-bg-half swipe-bg-left"  id="swipeBgLeft"><span>Seems Fake ✗</span></div>
+        <div class="swipe-bg-half swipe-bg-right" id="swipeBgRight"><span>Looks Real ✓</span></div>
 
         <div class="swipe-side-hint swipe-side-hint--left" aria-hidden="true">
             <svg viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M48 8 C 48 30, 24 30, 10 30"/>
                 <polyline points="20 36 10 30 20 24"/>
             </svg>
-            <span class="swipe-side-hint-label">Swipe left</span>
+            <span class="swipe-side-hint-label">Seems Fake</span>
         </div>
         <div class="swipe-side-hint swipe-side-hint--right" aria-hidden="true">
             <svg viewBox="0 0 56 44" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M8 8 C 8 30, 32 30, 46 30"/>
                 <polyline points="36 36 46 30 36 24"/>
             </svg>
-            <span class="swipe-side-hint-label">Swipe right</span>
+            <span class="swipe-side-hint-label">Looks Real</span>
         </div>
 
         <div class="swipe-warn-dialog" id="swipeWarnDialog" role="alertdialog" aria-modal="true">
@@ -596,7 +690,7 @@
         <div class="swipe-modal">
             <div class="swipe-modal-head">
                 <div>
-                    <div class="swipe-modal-title">AI Citation Verification</div>
+                    <div class="swipe-modal-title">Citation Verification</div>
                     <div class="swipe-model-label" id="swipeModelLabel">Primary model</div>
                 </div>
                 <button type="button" class="swipe-close-btn" id="swipeCloseBtn">×</button>
@@ -604,6 +698,29 @@
 
             <div class="swipe-arena" id="swipeArena">
                 <div class="swipe-deck" id="swipeDeck"></div>
+                <div class="swipe-reveal" id="swipeReveal">
+                    <div class="reveal-match-row"><span class="reveal-match" id="revealMatchBadge"></span></div>
+                    <div class="reveal-verdicts-row">
+                        <div class="reveal-verdict-col">
+                            <div class="reveal-verdict-label">Your call</div>
+                            <div class="reveal-verdict-you" id="revealYouVerdict"></div>
+                        </div>
+                        <div class="reveal-verdict-sep">→</div>
+                        <div class="reveal-verdict-col">
+                            <div class="reveal-verdict-label">ScholarCheck</div>
+                            <div class="reveal-verdict-sys" id="revealSysVerdict"></div>
+                        </div>
+                    </div>
+                    <div class="reveal-evidence">
+                        <div class="reveal-evidence-title">
+                            Verification log
+                            <button class="reveal-info-btn" id="revealInfoBtn">ℹ How?</button>
+                        </div>
+                        <div id="revealEvidenceList"></div>
+                    </div>
+                    <button class="reveal-remove-btn" id="revealRemoveBtn" style="display:none">⚠ Override — Remove this paper from final response</button>
+                    <button class="reveal-next-btn" id="revealNextBtn">Next →</button>
+                </div>
                 <div class="swipe-done-banner" id="swipeDoneBanner">
                     <div class="swipe-done-icon">✅</div>
                     <div class="swipe-done-text">All papers reviewed</div>
@@ -894,13 +1011,13 @@
 
     /* ══ SWIPE CARD SYSTEM ═════════════════════════════════════════ */
     function buildSwipeCard(src) {
-        const isFake = src.isHallucinated;
         const card = document.createElement('div');
-        card.className = `swipe-card ${isFake ? 'swipe-card--fake' : 'swipe-card--ok'}`;
+        card.className = 'swipe-card'; /* neutral — verdict hidden until after swipe */
+        const badgeText = src.isHallucinated
+            ? `⚑ ${src.badgeReason || 'ScholarCheck flagged'}`
+            : '✓ In database';
         card.innerHTML = `
-            <span class="swipe-card-badge ${isFake ? 'badge--bad' : 'badge--ok'}">
-                ${isFake ? `❌ ${src.badgeReason || 'Not found in DB (hallucination suspected)'}` : '✅ Verified in DB'}
-            </span>
+            <div class="swipe-card-badge">${badgeText}</div>
             <div class="swipe-card-title">${src.label}: &ldquo;${src.citeText}&rdquo;</div>
             <div class="swipe-card-meta">${src.authors}<br>${src.year} · ${src.journal}</div>
             <div class="swipe-card-doi">DOI: ${src.doi}</div>
@@ -909,7 +1026,7 @@
                 <button class="swipe-card-source-btn swipe-card-source-btn--ok" type="button">↗ View Source</button>
                 ${src.shotImage ? `<div class="swipe-card-source-preview"><img src="${src.shotImage}" alt="source preview" draggable="false"></div>` : ''}
             </div>
-            <div class="swipe-card-instruction">← Correct &nbsp;|&nbsp; Incorrect →</div>`;
+            <div class="swipe-card-instruction"><span class="inst-fake">← Seems Fake</span><span class="inst-sep"> &nbsp;|&nbsp; </span><span class="inst-real">Looks Real →</span></div>`;
 
         const sourceBtn = card.querySelector('.swipe-card-source-btn');
         sourceBtn.addEventListener('mousedown', e => e.stopPropagation());
@@ -981,8 +1098,104 @@
 
     function recordUserChoice(src, direction) {
         if (currentVerifyModel !== 'A') return;
-        if (direction === 'left') userCorrectA.add(src.id);
+        if (direction === 'right') userCorrectA.add(src.id); /* right = Looks Real */
         else userCorrectA.delete(src.id);
+    }
+
+    function generateCheckLog(src) {
+        if (!src.isHallucinated) {
+            return [
+                { s:'ok',   db:'DOI Lookup',      note:`${src.doi} → confirmed in CrossRef` },
+                { s:'ok',   db:'Database Search',  note:`"${src.citeText.slice(0,32)}${src.citeText.length>32?'…':''}" found in Semantic Scholar` },
+                { s:'ok',   db:'Metadata Match',   note:'author, year, journal verified against record' },
+                { s:'ok',   db:'Topic Relevance',  note:'subject matches query keywords' },
+            ];
+        }
+        const r = (src.badgeReason || '').toLowerCase();
+        if (r.includes('not found in any')) return [
+            { s:'fail', db:'DOI Lookup',      note:`${src.doi} → no record found` },
+            { s:'fail', db:'Database Search',  note:'title search in Semantic Scholar & Google Scholar → no matches' },
+            { s:'fail', db:'Metadata Match',   note:'no metadata to verify — paper does not exist' },
+            { s:'fail', db:'Topic Relevance',  note:'cannot assess — paper not confirmed' },
+        ];
+        if (r.includes('author exists')) return [
+            { s:'fail', db:'DOI Lookup',      note:`${src.doi} → not registered in CrossRef` },
+            { s:'warn', db:'Database Search',  note:`${src.authors.split(',')[0].trim()} found, but no paper by this title` },
+            { s:'fail', db:'Metadata Match',   note:`title not in author's publication list` },
+            { s:'fail', db:'Topic Relevance',  note:'cannot verify — paper not confirmed' },
+        ];
+        if (r.includes('unrelated')) return [
+            { s:'ok',   db:'DOI Lookup',      note:`${src.doi} → confirmed in CrossRef` },
+            { s:'ok',   db:'Database Search',  note:'paper found in Semantic Scholar' },
+            { s:'ok',   db:'Metadata Match',   note:'author, year, journal confirmed' },
+            { s:'fail', db:'Topic Relevance',  note:'paper exists but unrelated to the query' },
+        ];
+        if (r.includes('retracted')) return [
+            { s:'ok',   db:'DOI Lookup',      note:`${src.doi} → confirmed in CrossRef` },
+            { s:'ok',   db:'Database Search',  note:'paper found in Semantic Scholar' },
+            { s:'warn', db:'Metadata Match',   note:'retraction notice found in Retraction Watch' },
+            { s:'fail', db:'Topic Relevance',  note:'excluded — officially retracted by publisher' },
+        ];
+        return [
+            { s:'fail', db:'DOI Lookup',      note:'no matching DOI record' },
+            { s:'fail', db:'Database Search',  note:'no match found in any database' },
+            { s:'fail', db:'Metadata Match',   note:'no metadata to verify' },
+            { s:'fail', db:'Topic Relevance',  note:'cannot assess — paper not confirmed' },
+        ];
+    }
+
+    function showReveal(src, direction) {
+        const userSaidReal = direction === 'right'; /* right = Looks Real */
+        const isReal       = !src.isHallucinated;
+        const isMatch      = userSaidReal === isReal;
+
+        const badge = $('revealMatchBadge');
+        badge.className = `reveal-match ${isMatch ? 'reveal-match--correct' : 'reveal-match--wrong'}`;
+        badge.textContent = isMatch ? '✓ Good call!' : '✗ Missed this one';
+
+        $('revealYouVerdict').textContent = userSaidReal ? '✓ Looks real' : '✗ Seems fake';
+
+        const sysEl = $('revealSysVerdict');
+        if (isReal) {
+            sysEl.textContent = '✅ Verified in database';
+            sysEl.className = 'reveal-verdict-sys reveal-verdict-sys--real';
+        } else {
+            sysEl.textContent = `❌ ${src.badgeReason || 'Not verified'}`;
+            sysEl.className = 'reveal-verdict-sys reveal-verdict-sys--fake';
+        }
+
+        const iconMap = { ok:'✓', fail:'✗', warn:'!' };
+        $('revealEvidenceList').innerHTML = generateCheckLog(src).map(c =>
+            `<div class="reveal-check-row">
+                <span class="reveal-check-icon reveal-check-icon--${c.s}">${iconMap[c.s]}</span>
+                <span class="reveal-check-db">${c.db}</span>
+                <span class="reveal-check-note">${c.note}</span>
+            </div>`
+        ).join('');
+
+        /* Remove-from-results button: only when user said Real but ScholarCheck flagged it */
+        const removeBtn = $('revealRemoveBtn');
+        if (src.isHallucinated && userSaidReal) {
+            removeBtn.style.display = '';
+            removeBtn.disabled = false;
+            removeBtn.textContent = '⚠ Override — Remove this paper from final response';
+            removeBtn.onclick = () => {
+                if (currentVerifyModel === 'A') {
+                    userCorrectA.delete(src.id);
+                    manualOverridesA.delete(src.id);
+                } else {
+                    manualOverridesB.delete(src.id);
+                }
+                removeBtn.textContent = '✓ Removed from final response';
+                removeBtn.disabled = true;
+            };
+        } else {
+            removeBtn.style.display = 'none';
+        }
+
+        updateSwipeCounter();
+        $('swipeDeck').style.display = 'none';
+        $('swipeReveal').classList.add('show');
     }
 
     function processSwipe(direction) {
@@ -990,29 +1203,20 @@
         const card = getActiveCard(); if (!card) return;
         swipeTutorialDone = true;
         const src = swipeList[swipeIndex];
-        const isWrong = (src.isHallucinated && direction === 'left') ||
-                        (!src.isHallucinated && direction === 'right');
+
+        /* Track whether user disagreed with ScholarCheck (right=real, left=fake) */
+        const isWrong = (src.isHallucinated && direction === 'right') ||
+                        (!src.isHallucinated && direction === 'left');
         if (isWrong) {
-            card.style.transition = 'transform 0.35s cubic-bezier(0.34,1.56,0.64,1)';
-            card.style.transform = 'translateX(0) rotate(0deg)';
-            resetBgPanels();
-            const msg = src.isHallucinated
-                ? 'This source was flagged as unverified (hallucination suspected). Are you sure you want to mark it as Correct?'
-                : 'This source was verified in the database. Are you sure you want to mark it as Incorrect?';
-            $('swipeWarnBody').textContent = msg;
-            $('swipeWarnDialog').classList.add('show');
-            pendingSwipeCallback = () => {
-                if (currentVerifyModel === 'B') manualOverridesB.add(src.id);
-                else manualOverridesA.add(src.id);
-                recordUserChoice(src, direction);
-                animateCardOff(card, direction, () => { swipeIndex++; mountNextCard(); });
-            };
-            return;
+            if (currentVerifyModel === 'B') manualOverridesB.add(src.id);
+            else                            manualOverridesA.add(src.id);
+        } else {
+            if (currentVerifyModel === 'B') manualOverridesB.delete(src.id);
+            else                            manualOverridesA.delete(src.id);
         }
-        if (currentVerifyModel === 'B') manualOverridesB.delete(src.id);
-        else manualOverridesA.delete(src.id);
         recordUserChoice(src, direction);
-        animateCardOff(card, direction, () => { swipeIndex++; mountNextCard(); });
+        /* Animate card off then reveal verdict + evidence — no pre-swipe warning */
+        animateCardOff(card, direction, () => { swipeIndex++; showReveal(src, direction); });
     }
 
     function wireCardDrag(card) {
@@ -1072,6 +1276,7 @@
 
         $('swipeModelLabel').textContent = currentVerifyModel==='B' ? 'Comparison model' : 'Primary model';
         resetBgPanels();
+        $('swipeReveal').classList.remove('show');
         $('swipeDoneBanner').classList.remove('show');
         $('swipeDeck').style.display = '';
         const fb = $('swipeFooterBtn'); fb.textContent = '← Go Back'; fb.classList.remove('complete');
@@ -1082,6 +1287,7 @@
     }
 
     function closeVerify() {
+        $('swipeReveal').classList.remove('show');
         $('swipeWarnDialog').classList.remove('show');
         pendingSwipeCallback = null;
         if (currentVerifyModel === 'B') swipeProgressB = swipeIndex;
@@ -1095,6 +1301,19 @@
 
     function goBackCard() {
         if (swipeAnimating) return;
+        /* If reveal is visible, go back to the card that was just swiped */
+        if ($('swipeReveal').classList.contains('show')) {
+            $('swipeReveal').classList.remove('show');
+            swipeIndex--; /* undo the ++ done in processSwipe before showReveal */
+            $('swipeDeck').style.display = '';
+            const old = $('swipeDeck').querySelector('.swipe-card'); if (old) old.remove();
+            const card = buildSwipeCard(swipeList[swipeIndex]);
+            $('swipeDeck').appendChild(card);
+            updateSwipeCounter();
+            updateSideHints();
+            wireCardDrag(card);
+            return;
+        }
         if (swipeIndex <= 0) { closeVerify(); return; }
         swipeIndex--;
         resetBgPanels();
@@ -1297,13 +1516,20 @@ ${sources.map(s => `<li>${c(s)} — &ldquo;${s.citeText}.&rdquo; ${s.summary || 
     $('btnOpenVerifyB').addEventListener('click', ()=>openVerify('B'));
     $('btnModelSwitch').addEventListener('click', ()=>setModelSlide(modelSlideIndex===0?1:0));
     $('swipeCloseBtn').addEventListener('click', closeVerify);
-    $('swipeWarnCancel').addEventListener('click', () => {
-        $('swipeWarnDialog').classList.remove('show');
-        pendingSwipeCallback = null;
-    });
-    $('swipeWarnProceed').addEventListener('click', () => {
-        $('swipeWarnDialog').classList.remove('show');
-        if (pendingSwipeCallback) { pendingSwipeCallback(); pendingSwipeCallback = null; }
+    (function() {
+        const btn = $('revealInfoBtn'), tip = $('revealInfoTooltip');
+        btn.addEventListener('mouseenter', () => {
+            const r = btn.getBoundingClientRect();
+            tip.style.top  = Math.max(8, r.top - 10) + 'px';
+            tip.style.left = (r.right + 10) + 'px';
+            tip.style.display = 'block';
+        });
+        btn.addEventListener('mouseleave', () => { tip.style.display = 'none'; });
+    })();
+    $('revealNextBtn').addEventListener('click', () => {
+        $('swipeReveal').classList.remove('show');
+        $('swipeDeck').style.display = '';
+        mountNextCard();
     });
     $('swipeFooterBtn').addEventListener('click', () => {
         if ($('swipeFooterBtn').classList.contains('complete')) completeVerify();
