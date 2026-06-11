@@ -9,8 +9,9 @@ can be copied. This repository contains the working prototypes referenced in our
 Final Report.
 
 All prototypes are **single self-contained HTML/CSS/JavaScript files** — no
-build step, framework, or server. Just open a file in a modern browser. (Click
-the floating demo button to run the scripted flow.)
+build step, framework, or server. Open **`index.html`** to pick a build from a
+launcher page, or open any file below directly in a modern browser. (Click the
+floating demo button inside a prototype to run the scripted flow.)
 
 ## Prototypes referenced in the report
 
